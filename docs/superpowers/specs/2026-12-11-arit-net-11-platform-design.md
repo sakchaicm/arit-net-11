@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| เวอร์ชัน | 0.1 (Draft) |
+| เวอร์ชัน | 0.2 (Draft) — ปรับตาม UI canvas "Landing Page" 2026-12-11 |
 | วันที่ | 2026-12-11 |
 | สถานะ | **PROPOSED — รอผู้จัดงานตรวจทาน** |
-| แหล่งข้อมูล | `README.md` (ขอบเขตตามแผน), `docs/design-system/*`, `src/config/*`, `src/styles/tokens.css` |
+| แหล่งข้อมูล | `README.md` (ขอบเขตตามแผน), `docs/design-system/*`, `src/config/*`, `src/styles/tokens.css`, canvas Design หน้า "Landing Page" (https://claude.ai/artifact/7fWaJk7ta5K37dFmepuB5q) |
 | งาน | งานประชุมเครือข่ายสำนักวิทยบริการและเทคโนโลยีสารสนเทศ 9 มทร. ครั้งที่ 11 — เจ้าภาพ มทร.ล้านนา (RMUTL) |
 
 > เอกสารนี้สรุปจากข้อมูลใน repo เท่านั้น สิ่งที่ README หรือ design system กำหนดไว้แล้วจะระบุว่า **[repo]**
@@ -59,24 +59,56 @@
 
 ## 4. ความต้องการเชิงหน้าที่ (Functional Requirements)
 
-### 4.1 Public site
-- **FR-PUB-01** หน้าแรก: ชื่องาน วันที่ สถานที่ ปุ่มลงทะเบียน และ Hero แบบ `.theme-dark` (DD-007)
-- **FR-PUB-02** กำหนดการ (agenda) แยกตามวันและห้อง ผู้จัดแก้ไขได้จากหลังบ้าน
-- **FR-PUB-03** รายชื่อผู้สนับสนุนและแผนผังบูธ
-- **FR-PUB-04** ข้อมูลการเดินทางและที่พัก (เนื้อหาคงที่ แก้ไขได้จากหลังบ้าน)
-- **FR-PUB-05** ประกาศข่าว
+### 4.1 Public site **[UI: canvas "Landing Page"]**
+
+อ้างอิง UI: canvas Design หน้า "Landing Page" (9 artboards) — ข้อความ ลำดับ section และ label ใน UI ให้ยึดตาม canvas
+ข้อมูลจริงส่วนใหญ่ยังเป็น `[รอประกาศ]` จึงต้องเป็นค่าที่ผู้จัดแก้ได้จากหลังบ้าน ไม่ hard-code
+
+**Chrome ร่วมทุกหน้า**
+- Header (ขาว เส้นล่าง `#E5E7EB`): โลโก้ 48px → `/`, nav `เมนูหลัก` = `เกี่ยวกับงาน` · `กำหนดการ` · `วิทยากร` · `สถานที่` · `ผู้สนับสนุน`, ลิงก์ `เข้าสู่ระบบ`, ปุ่ม primary `ลงทะเบียน`; มือถือยุบเป็นเมนู
+- Footer (`.theme-dark` navy-900) 3 คอลัมน์: โลโก้ + ชื่อสำนักฯ มทร.ล้านนา / `เมนู` / `ติดต่อผู้จัดงาน` (อีเมล, โทรศัพท์, `นโยบายความเป็นส่วนตัว`)
+- หน้าย่อยเปิดด้วย hero สีอ่อน (`navy-50`) มี breadcrumb `หน้าแรก / …`, H1, lead
+- CTA band `ลงทะเบียนเข้าร่วมงาน` (ข้อความ + ช่วงเปิดลงทะเบียนจาก settings) ท้ายหน้า Home, About, Schedule, Speakers, Venue
+
+| FR | Route | เนื้อหา |
+|---|---|---|
+| **FR-PUB-01** | `/` | Hero `.theme-dark`: eyebrow `ARIT NET 11 · RMUTL` (gold), H1 ชื่องานเต็ม, tagline, ปุ่ม `ลงทะเบียน` (accent gold) + `ดูกำหนดการ` (outline), การ์ดข้อมูล วันจัดงาน/สถานที่/เจ้าภาพ/ช่วงเปิดลงทะเบียน · section `เกี่ยวกับงาน` + stat 9 มหาวิทยาลัย / ครั้งที่ 11 · `ข้อมูลสำหรับผู้เข้าร่วม` 4 การ์ดลิงก์ · CTA band |
+| **FR-PUB-02** | `/about` | `แนวคิดของงาน` + ภาพบรรยากาศ · 4 pillars (`ความรู้`, `เทคโนโลยี`, `นวัตกรรม`, `อัตลักษณ์ล้านนา`) · `เครือข่าย 9 มหาวิทยาลัย` (เรียงตามตัวอักษรจนกว่าผู้จัดกำหนดลำดับทางการ; ล้านนามี badge `เจ้าภาพ`) · `เจ้าภาพจัดงาน` |
+| **FR-PUB-03** | `/schedule` | แท็บเลือกวัน (`role=tablist`), รายการ session: เวลา · หัวข้อ · วิทยากร · badge ห้อง, หมายเหตุเวลาประเทศไทย; ไม่มีข้อมูล → alert "กำหนดการจะประกาศเร็ว ๆ นี้" |
+| **FR-PUB-04** | `/speakers` | การ์ดวิทยากร: รูป, ชื่อ, ตำแหน่ง · สังกัด, หัวข้อบรรยาย (ไม่มีหน้ารายละเอียด) |
+| **FR-PUB-05** | `/venue` | สถานที่ / ที่อยู่ / ห้องประชุม (อาคาร·ชั้น·ห้อง) / ลิงก์ `เปิดในแอปแผนที่` + ภาพแผนที่ · `การเดินทาง` 3 การ์ด (รถยนต์, รถสาธารณะ, เครื่องบิน) · `ที่พัก` (ชื่อ, ระยะทาง, ช่องทางจอง) |
+| **FR-PUB-06** | `/sponsors` | โลโก้ผู้สนับสนุนจัดกลุ่มตามระดับ (เช่น `ผู้สนับสนุนหลัก`) · `กิจกรรมเยี่ยมชมบูธ` 3 ขั้น (แสดงบัตร QR → เยี่ยมชมบูธที่กำหนด → ลุ้นรางวัล) · `สนใจร่วมสนับสนุนงาน` + ปุ่ม `ติดต่อผู้จัดงาน` (ไม่มี CTA band) |
+| **FR-PUB-07** | `/privacy` | Privacy Notice (ข้อความเดียวกับขั้นที่ 2 ของการลงทะเบียน มี version) |
+
+- canvas มีทั้งแบบ **แยกหน้า** และ **หน้าเดียวแบบ anchor** (Artboard "Landing Page") **[ข้อเสนอ]** ใช้แบบแยกหน้าเป็นหลัก เพราะ SEO ดีกว่าและแชร์ลิงก์รายหน้าได้ หน้าแรกจึงสรุปแต่ละหัวข้อและลิงก์ไปหน้าย่อย
+- ไม่มีใน UI จึงไม่ทำรอบนี้: countdown, ข่าว/ประกาศ, FAQ, สลับภาษา
 
 ### 4.2 Registration & Identity
-- **FR-REG-01** ฟอร์มลงทะเบียน: คำนำหน้า, ชื่อ–นามสกุล (ไทย), ชื่อ–นามสกุล (อังกฤษ, สำหรับบัตร), อีเมล, โทรศัพท์, **สังกัด (เลือก 1 ใน 9 มทร. หรือ "อื่น ๆ")**, หน่วยงาน, ตำแหน่ง, ประเภทผู้เข้าร่วม, อาหาร (ปกติ/มังสวิรัติ/ฮาลาล/แพ้อาหาร), ไซซ์เสื้อ **[ต้องยืนยันว่ามีเสื้อแจกหรือไม่ จากภาพ mockup โปโลใน REF-04]**
-- **FR-REG-02** ความยินยอม PDPA แยก 2 ข้อ: (ก) ใช้ข้อมูลเพื่อจัดงาน (บังคับ) (ข) แบ่งปันชื่อ/สังกัด/อีเมลกับผู้สนับสนุนที่ตนไปเยี่ยมบูธ (ไม่บังคับ)
-- **FR-REG-03** ยืนยันอีเมลด้วยลิงก์ในอีเมล (magic link) จึงจะได้สถานะ `confirmed` และได้บัตร QR
-- **FR-REG-04** เข้าสู่ระบบด้วยอีเมล + OTP/magic link ไม่ต้องมีรหัสผ่าน **[ข้อเสนอ]** เพราะผู้เข้าร่วมใช้ระบบเพียงไม่กี่วัน
+- **FR-REG-01** `/registration` เป็นฟอร์ม **3 ขั้น** ตาม UI: ① `ข้อมูลผู้เข้าร่วม` → ② `Privacy Notice และความยินยอม` → ③ `ตรวจทานและยืนยัน` มี sidebar `หลังลงทะเบียน` อธิบายขั้นตอนถัดไป และลิงก์ "ลงทะเบียนแล้ว? เข้าสู่ระบบเพื่อดูบัตร"
+  ขั้นที่ ① มีช่องดังนี้ ("จำเป็น" = ต้องกรอก):
+  | ช่อง | ชนิด | จำเป็น | หมายเหตุ |
+  |---|---|---|---|
+  | คำนำหน้า | select | ✓ | นาย / นาง / นางสาว / อื่น ๆ |
+  | ชื่อ, นามสกุล | text | ✓ | ภาษาไทย |
+  | ชื่อ–นามสกุล ภาษาอังกฤษ | text | ✓ | **ช่องเดียว**, ใช้พิมพ์บนบัตร |
+  | อีเมล | email | ✓ | ใช้รับลิงก์ยืนยันและบัตร QR |
+  | โทรศัพท์ | tel | ✓ | 10 หลัก (`กรอกหมายเลขโทรศัพท์ 10 หลัก`) |
+  | มหาวิทยาลัย | select | ✓ | 9 มทร. (ชื่อย่อ `มทร.xxx`) + `อื่น ๆ` |
+  | หน่วยงาน | text | ✓ | |
+  | ตำแหน่ง | text | – | ไม่บังคับ |
+  | ประเภทผู้เข้าร่วม | select | ✓ | **รายการที่ผู้จัดตั้งค่าได้** `[ต้องยืนยัน]` |
+  | อาหาร | radio | ✓ | ปกติ (ค่าเริ่มต้น) / มังสวิรัติ / ฮาลาล / แพ้อาหาร (ระบุรายละเอียดในขั้นถัดไป) |
+  ไม่มีไซซ์เสื้อและค่าลงทะเบียนใน UI จึงตัดออก
+- **FR-REG-02** ขั้นที่ ② แสดง Privacy Notice (version เดียวกับ `/privacy`), ช่องรายละเอียดอาหารที่แพ้ (ถ้าเลือก) และความยินยอม 2 ข้อ: "ยินยอมให้ใช้ข้อมูลเพื่อการจัดงาน (จำเป็น)" และ "แบ่งปันข้อมูลกับผู้สนับสนุนที่ไปเยี่ยมบูธ (ไม่บังคับ)"
+- **FR-REG-03** ยืนยันอีเมลด้วยลิงก์ในอีเมล จึงจะได้สถานะ `confirmed` และได้บัตร QR ทางอีเมล
+- **FR-REG-04** `/login` ใช้ **magic link ทางอีเมลเท่านั้น** ("ส่งลิงก์เข้าสู่ระบบ", ไม่มีรหัสผ่าน, ลิงก์มีอายุจำกัด) **[UI]** UI มีลิงก์ "เจ้าหน้าที่และผู้สนับสนุน เข้าสู่ระบบที่นี่" **[ข้อเสนอ]** ให้เจ้าหน้าที่ใช้ magic link เหมือนกัน แต่ลิงก์ของ role ที่ไม่ใช่ attendee มีอายุ 10 นาที และ session ของเจ้าหน้าที่หมดอายุภายใน 12 ชั่วโมง
+- **FR-REG-08** โหมด `ลงทะเบียนหลายคน` **[UI]**: ผู้ประสานงานกรอกผู้เข้าร่วมหลายคนในครั้งเดียว (ตารางหลายแถว ช่องเดียวกับ ①) ทุกคนได้อีเมลยืนยันของตนและต้องยืนยันเอง เพราะความยินยอม PDPA ต้องเป็นของเจ้าตัว ผู้ประสานงานเห็นสถานะของรายชื่อที่ตนส่งได้ **[ต้องยืนยัน]** จำนวนต่อครั้งและว่าผู้ประสานงานต้องลงทะเบียนเองด้วยหรือไม่
 - **FR-REG-05** ปิดรับลงทะเบียนตามวันเวลาหรือจำนวนที่นั่งที่ผู้จัดตั้งไว้ และมีรายชื่อสำรอง (waitlist) **[ต้องยืนยัน]**
 - **FR-REG-06** ผู้เข้าร่วมแก้ไขโปรไฟล์ได้ถึงวันที่กำหนด และยกเลิกการลงทะเบียนเองได้
 - **FR-REG-07** ผู้จัดนำเข้ารายชื่อเป็นชุด (CSV) สำหรับผู้ที่ต้นสังกัดส่งรายชื่อมา ระบบจะส่งอีเมลเชิญให้ยืนยัน
 
 ### 4.3 QR Pass
-- **FR-QR-01** บัตรบนมือถือ: โลโก้ on-dark, ชื่อ, สังกัด, QR, รหัสบัตรแบบอ่านออกเสียงได้ (เช่น `AN11-4F7K`) ไว้ใช้เมื่อสแกนไม่ได้
+- **FR-QR-01** บัตรบนมือถือ (component `QRPassCard`): ส่วนหัว navy เส้นล่างสีทอง 8px, โลโก้ on-dark, badge สถานะ, ชื่อ, สังกัด, QR, รหัสบัตรแบบอ่านออกเสียงได้ (เช่น `AN11-4F7K`) ไว้ใช้เมื่อสแกนไม่ได้
 - **FR-QR-02** QR เก็บ token ที่ลงลายเซ็น HMAC (`v1.<attendeeId>.<sig>`) ไม่ใช่อีเมลหรือรหัสตรง ๆ เพื่อกันการปลอม QR
 - **FR-QR-03** เพิ่มลง Wallet / บันทึกเป็นรูป / ส่งทางอีเมลเป็น PDF เผื่อไม่มีเน็ตหน้างาน
 - **FR-QR-04** ผู้จัดออกบัตรใหม่ได้ (revoke token เดิม) เมื่อมีการขอ
@@ -98,7 +130,7 @@
 
 ### 4.6 Admin back office (organizer)
 - **FR-ADM-01** จัดการผู้เข้าร่วม: ค้นหา กรอง (สังกัด, สถานะ, ประเภท) แก้ไข ยกเลิก เช็กอินแทน export CSV/XLSX
-- **FR-ADM-02** จัดการงาน: วัน, session, ห้อง, agenda, ประกาศ, การตั้งค่าเปิด–ปิดรับลงทะเบียน
+- **FR-ADM-02** จัดการเนื้อหาเว็บ: ข้อมูลงาน (วันที่, สถานที่, ช่วงลงทะเบียน, ช่องทางติดต่อ), วันและ session (เวลา, หัวข้อ, ห้อง, วิทยากร), วิทยากร, ข้อมูลสถานที่/การเดินทาง/ที่พัก, Privacy Notice (มี version), ประเภทผู้เข้าร่วม, ลำดับมหาวิทยาลัย, เปิด–ปิดรับลงทะเบียน
 - **FR-ADM-03** จัดการผู้สนับสนุนและบูธ: สร้างบูธ ผูกบัญชีผู้แทน กำหนด required และช่วงเวลาเปิด
 - **FR-ADM-04** จัดการบัญชีเจ้าหน้าที่และ role
 - **FR-ADM-05** ส่งอีเมลถึงกลุ่มที่กรองไว้ เช่น ผู้ที่ยังไม่ยืนยันอีเมล
@@ -113,7 +145,7 @@
 - **FR-LD-03** สุ่มที่ฝั่ง server ด้วย CSPRNG (`crypto.randomInt`) วงล้อบนจอเป็นแค่ animation ที่หยุดตามผลที่ server ส่งมา
 - **FR-LD-04** ผู้ที่ได้รางวัลแล้วไม่ถูกสุ่มซ้ำในรางวัลอื่น (เปลี่ยนได้ต่อรางวัล) **[ต้องยืนยัน]**
 - **FR-LD-05** ถ้าผู้ได้รางวัลไม่อยู่ ให้กด "สละสิทธิ์" แล้วจับใหม่ โดยเก็บประวัติทั้งหมดไว้
-- **FR-LD-06** หน้าจอจับรางวัลแบบเต็มจอสำหรับ projector ใช้ `.theme-dark` + pattern ขอบ (DD-007, DD-011)
+- **FR-LD-06** หน้าจอจับรางวัลแบบเต็มจอสำหรับ projector ใช้ `.theme-dark` บนพื้น navy-950 (component `WinnerAnnouncement`) และใส่ pattern ได้เมื่อได้ไฟล์ทางการ (DD-007, DD-011)
 - **FR-LD-07** จัดการรางวัล: ชื่อรางวัล, จำนวน, pool ที่ใช้, ผู้สนับสนุนรางวัล
 
 ## 5. Analytics (ส่วนวิเคราะห์ข้อมูล)
@@ -129,7 +161,7 @@
 | ผู้เยี่ยมชมต่อบูธ (unique) | horizontal bar | บูธไหนคนน้อย |
 | การกระจายจำนวนบูธที่เยี่ยม (0…N) | histogram | กิจกรรมบูธได้ผลไหม คนติดอยู่ที่กี่บูธ |
 | ขนาด Pool A / Pool B แบบสด | stat tiles | พร้อมจับรางวัลหรือยัง |
-| สรุปอาหารและไซซ์เสื้อ | table | สั่งอาหาร/ของที่ระลึก |
+| สรุปอาหาร (รวมรายการแพ้อาหาร) | table | สั่งอาหาร |
 
 ### 5.2 แดชบอร์ดผู้สนับสนุน (เห็นเฉพาะบูธตน)
 - ผู้เยี่ยมชม unique, ผู้เยี่ยมชมรายชั่วโมง, สัดส่วนตามสังกัด
@@ -177,7 +209,7 @@
 **การตัดสินใจทางเทคนิค** (**[ข้อเสนอ]** ทั้งหมด ยกเว้นที่ระบุว่า [repo])
 - Next.js App Router, React, TypeScript, Tailwind CSS v4, MySQL, NGINX, Docker **[repo]**
 - ORM: **Drizzle ORM** + `mysql2` เพราะ schema-as-code เป็น TypeScript, migration เป็น SQL ที่อ่านได้ และ bundle เล็ก (Prisma ก็ใช้ได้ ให้ผู้พัฒนาเลือก)
-- Auth: session cookie (httpOnly, เก็บ session ใน DB) ผู้เข้าร่วมใช้ magic link/OTP ส่วนเจ้าหน้าที่ใช้อีเมล + รหัสผ่าน (argon2) และ RBAC ตรวจใน middleware และ route handler ทุกตัว
+- Auth: session cookie (httpOnly, เก็บ session ใน DB) ทุก role เข้าสู่ระบบด้วย magic link ทางอีเมล (FR-REG-04) และ RBAC ตรวจใน middleware และ route handler ทุกตัว
 - QR: สร้างที่ server เป็น SVG (`qrcode`) และใช้สแกนด้วย `@zxing/browser` หรือ BarcodeDetector API ถ้าเครื่องรองรับ
 - Validation: Zod ใช้ร่วมกันทั้งฟอร์มและ API
 - Charts: Recharts หรือ ECharts โดยตั้งค่าสีจาก `brand.ts`
@@ -192,20 +224,25 @@ users ─┬─< user_roles            (role, sponsor_id nullable)
                       ├─< consents
                       └─< qr_tokens
 prizes ─< draw_rounds ─< draw_results >─ attendees
-audit_logs, email_logs, settings, announcements, agenda_items
+speakers, hotels, attendee_types, audit_logs, email_logs, settings
 ```
 
 | ตาราง | คอลัมน์สำคัญ |
 |---|---|
 | `users` | id, email (unique), password_hash (nullable), created_at |
 | `user_roles` | user_id, role (`attendee`/`staff`/`sponsor`/`organizer`/`admin`), sponsor_id |
-| `universities` | id, code (`RMUTL`, `RMUTT`, …), name_th, name_en — seed 9 แห่ง + "อื่น ๆ" |
-| `attendees` | id, user_id, prefix, first/last_name_th, first/last_name_en, phone, university_id, organization, position, attendee_type, diet, shirt_size, status (`pending`/`confirmed`/`cancelled`/`waitlist`), pass_code (unique), confirmed_at |
+| `universities` | id, code (`RMUTL`, `RMUTT`, …), short_name_th (`มทร.ล้านนา`), name_th, name_en, is_host, sort_order — seed 9 แห่ง + "อื่น ๆ" |
+| `attendee_types` | id, name_th, sort_order, active — ผู้จัดตั้งค่า |
+| `attendees` | id, user_id, prefix, first_name_th, last_name_th, full_name_en, phone, university_id, organization, position (nullable), attendee_type_id, diet (`normal`/`vegetarian`/`halal`/`allergy`), diet_note, status (`pending`/`confirmed`/`cancelled`/`waitlist`), pass_code (unique), registered_by_user_id (กรณีลงทะเบียนหลายคน), confirmed_at |
+| `speakers` | id, name, position, affiliation, topic, photo_url, sort_order |
+| `sessions` (เพิ่มคอลัมน์) | title, room, speaker_id (nullable) — ใช้ทั้งหน้า `/schedule` และการเช็กอิน |
+| `venue_info` / `settings` | venue name, address, building/floor/room, map_url, map_image_url, travel_car/public/plane (Markdown), event dates, registration window, contact email/phone, privacy notice + version |
+| `hotels` | id, name, distance_text, booking_text, sort_order |
 | `consents` | attendee_id, purpose (`event_ops`/`sponsor_share`), granted, version, granted_at, revoked_at |
 | `qr_tokens` | id, attendee_id, token_hash, revoked_at |
 | `event_days` / `sessions` | วัน, ชื่อ, ห้อง, starts_at, ends_at, requires_checkin |
 | `checkins` | id, attendee_id, session_id, method (`qr`/`manual`/`walkin`), scanned_by, client_scan_id (unique), created_at — unique(attendee_id, session_id) |
-| `sponsors` | id, name, tier, logo_url |
+| `sponsors` | id, name, tier (ค่าที่ผู้จัดตั้ง เช่น `ผู้สนับสนุนหลัก`), tier_order, logo_url, sort_order |
 | `booths` | id, sponsor_id, code, name, is_required, opens_at, closes_at |
 | `booth_visits` | id, booth_id, attendee_id, scanned_by, first_seen_at, last_seen_at, scan_count, note, client_scan_id — unique(booth_id, attendee_id) |
 | `prizes` | id, name, quantity, pool (`A`/`B`), sponsor_id, allow_repeat_winner |
@@ -221,8 +258,9 @@ audit_logs, email_logs, settings, announcements, agenda_items
 
 | Method & Path | Role | หน้าที่ |
 |---|---|---|
-| `POST /api/register` | visitor | ลงทะเบียน + ส่งอีเมลยืนยัน |
-| `POST /api/auth/otp` · `POST /api/auth/verify` | ทุกคน | ขอ/ยืนยัน OTP หรือ magic link |
+| `POST /api/register` | visitor | ลงทะเบียนรายคน + ส่งอีเมลยืนยัน |
+| `POST /api/register/group` | visitor | ลงทะเบียนหลายคน (FR-REG-08) — ผลรายแถว |
+| `POST /api/auth/link` · `GET /auth/verify?token=` | ทุกคน | ขอ magic link / ใช้ลิงก์ |
 | `GET /api/me` · `PATCH /api/me` | attendee | โปรไฟล์ |
 | `GET /api/me/pass` | attendee | ข้อมูลบัตร + QR SVG |
 | `GET /api/me/booths` | attendee | ความคืบหน้าบูธ |
@@ -241,9 +279,10 @@ audit_logs, email_logs, settings, announcements, agenda_items
 
 | # | หน้าจอ | ผู้ใช้ | พื้น | หมายเหตุ |
 |---|---|---|---|---|
-| S1 | หน้าแรก / ประชาสัมพันธ์ | visitor | Hero `.theme-dark` + pattern ขอบ | CTA "ลงทะเบียน" ปุ่ม Blue |
-| S2 | กำหนดการ, ผู้สนับสนุน, การเดินทาง | visitor | light | |
-| S3 | ฟอร์มลงทะเบียน (2 ขั้น: ข้อมูล → ยินยอม) | visitor | light | mobile-first |
+| S1 | หน้าแรก `/` | visitor | Hero `.theme-dark` (ไม่มี pattern ตาม canvas) | ปุ่ม accent gold `ลงทะเบียน` 1 ปุ่มต่อหน้าจอ |
+| S2 | `/about`, `/schedule`, `/speakers`, `/venue`, `/sponsors`, `/privacy` | visitor | hero สีอ่อน + footer dark | ตาม §4.1 |
+| S3 | `/registration` 3 ขั้น + โหมดหลายคน | visitor | light | mobile-first; stepper |
+| S3b | `/login` | ทุกคน | แผงซ้าย `.theme-dark` + ฟอร์มขวา | magic link |
 | S4 | บัตร QR | attendee | ส่วนหัว `.theme-dark` | เพิ่มความสว่างจออัตโนมัติไม่ได้ จึงแสดงคำแนะนำแทน |
 | S5 | ความคืบหน้าบูธ | attendee | light | progress `5/8` + รายการ ✓ |
 | S6 | สแกนเช็กอิน | staff | เต็มจอ | ผลลัพธ์ใหญ่ + เสียง/สั่น |
@@ -286,7 +325,7 @@ audit_logs, email_logs, settings, announcements, agenda_items
 | ปริมาณ | **[ต้องยืนยัน]** สมมติผู้เข้าร่วม ≤ 1,500 คน, บูธ ≤ 30, ช่วงพีคเช็กอิน 300 คน/15 นาที |
 | ประสิทธิภาพ | หน้าเว็บสาธารณะ LCP < 2.5 s บน 4G; API สแกน p95 < 300 ms |
 | ความพร้อมใช้งาน | วันงานต้องมีแผนสำรอง: สแกนออฟไลน์ (FR-CHK-04), export รายชื่อ PDF ไว้ล่วงหน้า, backup DB รายชั่วโมง |
-| ความปลอดภัย | HTTPS, RBAC ทุก endpoint, rate-limit ที่ login/OTP/scan, CSRF ใช้ SameSite + Server Actions, QR แบบ HMAC, audit log |
+| ความปลอดภัย | HTTPS, RBAC ทุก endpoint, rate-limit ที่ login/scan, CSRF ใช้ SameSite + Server Actions, QR แบบ HMAC, audit log |
 | PDPA | consent แยกตามวัตถุประสงค์และมี version, หน้านโยบายความเป็นส่วนตัว, ลบ/ทำให้ข้อมูลไม่ระบุตัวตนหลังงาน N วัน **[ต้องยืนยัน]**, export ข้อมูลของตนได้ |
 | Accessibility | WCAG 2.2 AA ตาม COLOR-TOKENS (contrast คำนวณไว้แล้ว), focus ring, ผลการสแกนไม่สื่อด้วยสีอย่างเดียว (มีไอคอน + ข้อความ) |
 | ภาษาและตัวอักษร | ไทยเป็นหลัก, line-height ตาม DD-009, เลขอารบิก **[ต้องยืนยันตาม TYPOGRAPHY §3]** |
@@ -316,7 +355,8 @@ audit_logs, email_logs, settings, announcements, agenda_items
 | 6 | ใครลงทะเบียนได้ (เฉพาะบุคลากร 9 มทร. หรือเปิดทั่วไป) และมีโควตาต่อมหาวิทยาลัยหรือไม่ | FR-REG-01/05 |
 | 7 | ข้อมูลใดที่แบ่งปันกับผู้สนับสนุนได้ และระยะเวลาเก็บข้อมูลหลังงาน | FR-REG-02, PDPA |
 | 8 | Server และโดเมนที่ใช้ (ของ RMUTL?) และ SMTP สำหรับส่งอีเมล | §7 |
-| 9 | ของที่ระลึก/เสื้อ ต้องเก็บไซซ์หรือไม่ | FR-REG-01 |
+| 9 | รายการประเภทผู้เข้าร่วม, ลำดับทางการของ 9 มทร., ระดับผู้สนับสนุน | FR-REG-01, FR-PUB-02/06 |
+| 9a | ลงทะเบียนหลายคน: จำนวนสูงสุดต่อครั้ง และผู้ประสานงานต้องเป็นผู้เข้าร่วมด้วยหรือไม่ | FR-REG-08 |
 | 10 | รายการเดิมจาก DESIGN-DECISION-LOG: master logo, สีทางการ, ฟอนต์ ฯลฯ | ทุกหน้าจอ |
 
 ## 14. สิ่งที่ปล่อยให้ผู้พัฒนาตัดสินใจ
