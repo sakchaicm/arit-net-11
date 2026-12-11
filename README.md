@@ -10,6 +10,14 @@
 
 เว็บใช้ Next.js App Router, React, TypeScript และ Tailwind CSS v4 โดยแอปเชื่อม MySQL จากฝั่งเซิร์ฟเวอร์และเตรียมเผยแพร่ผ่าน Vercel
 
+## แผนผังสถาปัตยกรรมระบบ
+
+แผนผังแสดงเส้นทางจากเบราว์เซอร์ผ่าน Next.js SSR และ Server Action ไปยังฐานข้อมูลลงทะเบียน พร้อมสถานะระบบเข้าสู่ระบบและการเผยแพร่บน Vercel
+
+![แผนผังสถาปัตยกรรม ARIT NET 11 แสดงการเรนเดอร์หน้าเว็บ การบันทึกข้อมูลลงทะเบียน และสถานะการเผยแพร่](docs/architecture/arit-net-11-system-architecture.png)
+
+[เปิดแผนผัง HTML แบบออฟไลน์](docs/architecture/arit-net-11-system-architecture.html) · [ดาวน์โหลดภาพ PNG](docs/architecture/arit-net-11-system-architecture.png)
+
 ## เริ่มใช้งานในเครื่อง
 
 ใช้ Node.js 24 รันแอปในเครื่องได้โดยตรง
