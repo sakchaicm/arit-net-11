@@ -1,0 +1,40 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import HomePage from "@/app/page";
+
+describe("/ (Home)", () => {
+  it("renders the dark hero with eyebrow, full title, and one gold CTA", async () => {
+    render(await HomePage());
+    const hero = screen.getByRole("heading", { level: 1 }).closest("section")!;
+    expect(hero).toHaveClass("theme-dark");
+    expect(within(hero).getByText("ARIT NET 11 · RMUTL")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "การประชุมเครือข่ายสำนักวิทยบริการและเทคโนโลยีสารสนเทศ 9 มทร. ครั้งที่ 11",
+    );
+    expect(within(hero).getByRole("link", { name: "ลงทะเบียน" })).toHaveClass("bg-accent");
+    expect(within(hero).getByRole("link", { name: "ดูกำหนดการ" })).toHaveAttribute("href", "/schedule");
+    expect(within(hero).getByText("[วันที่ · รอประกาศ]")).toBeInTheDocument();
+    expect(within(hero).getByText("[สถานที่ · รอประกาศ]")).toBeInTheDocument();
+    expect(within(hero).getByText("มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา")).toBeInTheDocument();
+    expect(within(hero).getByText("ช่วงเปิดลงทะเบียน: [รอประกาศ]")).toBeInTheDocument();
+    expect(document.querySelectorAll(".bg-accent")).toHaveLength(1);
+  });
+
+  it("shows about stats, the four participant cards, and the CTA band in order", async () => {
+    render(await HomePage());
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings.slice(0, 3)).toEqual(["เกี่ยวกับงาน", "ข้อมูลสำหรับผู้เข้าร่วม", "ลงทะเบียนเข้าร่วมงาน"]);
+    expect(screen.getByText("มหาวิทยาลัยในเครือข่าย").nextSibling).toHaveTextContent("9");
+    expect(screen.getByText("ครั้งที่").nextSibling).toHaveTextContent("11");
+    expect(screen.getByRole("link", { name: "อ่านเกี่ยวกับงาน" })).toHaveAttribute("href", "/about");
+    for (const [title, link, href] of [
+      ["กำหนดการ", "ดูกำหนดการ", "/schedule"],
+      ["วิทยากร", "ดูวิทยากร", "/speakers"],
+      ["สถานที่", "ดูสถานที่", "/venue"],
+      ["ผู้สนับสนุน", "ดูผู้สนับสนุน", "/sponsors"],
+    ]) {
+      const card = screen.getByRole("heading", { level: 3, name: title }).closest("article")!;
+      expect(within(card).getByRole("link", { name: link })).toHaveAttribute("href", href);
+    }
+  });
+});

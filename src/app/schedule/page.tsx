@@ -1,20 +1,34 @@
-import { PublicInformationPage } from "@/components/public-information-page";
+import { CtaBand } from "@/components/site/CtaBand";
+import { PageHero } from "@/components/site/PageHero";
+import { SiteShell } from "@/components/site/SiteShell";
+import { Alert } from "@/components/ui/Alert";
 import { publicMetadata, publicRoutes } from "@/config/public-site";
+import { getEventSummary, getSchedule } from "@/content/site";
+import { ScheduleTabs } from "./schedule-tabs";
 
 const route = publicRoutes.schedule;
-const description = "ติดตามวัน เวลา ห้องประชุม และกิจกรรมของ ARIT NET 11 เมื่อผู้จัดงานประกาศกำหนดการ";
 
-export const metadata = publicMetadata(route, description);
+export const metadata = publicMetadata(route, "กำหนดการ ARIT NET 11 แบ่งตามวันและห้องประชุม พร้อมหัวข้อและวิทยากรแต่ละช่วง");
 
-export default function SchedulePage() {
+export default async function SchedulePage() {
+  const [event, schedule] = await Promise.all([getEventSummary(), getSchedule()]);
+  const days = schedule.days.filter((day) => day.sessions.length > 0);
+
   return (
-    <PublicInformationPage route={route} description={description} status="รอประกาศกำหนดการ" related={[publicRoutes.speakers, publicRoutes.venue, publicRoutes.registration]}>
-      <section>
-        <h2 className="text-h2 font-semibold">รายละเอียดในกำหนดการ</h2>
-        <p className="mt-3 text-body text-text-muted">
-          ประกาศกำหนดการจะระบุเวลาเริ่มและสิ้นสุดของแต่ละช่วง หัวข้อกิจกรรม และห้องประชุม เพื่อให้ผู้เข้าร่วมวางแผนการเดินทางและเลือกกิจกรรมได้
-        </p>
+    <SiteShell currentPath={route.path} event={event}>
+      <PageHero crumb={route.label} title="กำหนดการ" lead="กำหนดการแบ่งตามวันและห้องประชุม" />
+
+      <section aria-label="รายการกำหนดการ" className="bg-surface py-20">
+        <div className="mx-auto flex max-w-[72rem] flex-col gap-10 px-6">
+          {schedule.status === "pending" || days.length === 0 ? (
+            <Alert>กำหนดการจะประกาศเร็ว ๆ นี้ จำนวนวันและช่วงเวลารอผู้จัดงานยืนยัน</Alert>
+          ) : null}
+          {days.length > 0 ? <ScheduleTabs days={days} /> : null}
+          <p className="text-body-sm text-text-muted">เวลาทั้งหมดเป็นเวลาประเทศไทย กำหนดการอาจเปลี่ยนแปลงได้</p>
+        </div>
       </section>
-    </PublicInformationPage>
+
+      <CtaBand registrationWindow={event.registrationWindow} />
+    </SiteShell>
   );
 }

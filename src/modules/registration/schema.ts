@@ -1,101 +1,166 @@
 import { z } from "zod";
-import { universities } from "@/config/universities";
+import { universities, universityShortPrefix } from "@/config/universities";
 
-export const maxParticipants = 100;
+/** Group mode: rows per submission (FR-REG-08). */
+export const maxParticipants = 50;
 
-export const foodOptions = [
-  { value: "normal", label: "อาหารทั่วไป" },
+export const prefixOptions = [
+  { value: "นาย", label: "นาย" },
+  { value: "นาง", label: "นาง" },
+  { value: "นางสาว", label: "นางสาว" },
+  { value: "อื่น ๆ", label: "อื่น ๆ" },
+] as const;
+
+export const dietOptions = [
+  { value: "normal", label: "ปกติ" },
   { value: "vegetarian", label: "มังสวิรัติ" },
   { value: "halal", label: "ฮาลาล" },
   { value: "allergy", label: "แพ้อาหาร" },
 ] as const;
 
+/** Organizer-configurable list (spec: `attendee_types`); seeded with the existing values until confirmed. */
 export const attendeeTypes = [
   { value: "staff_member", label: "บุคลากร" },
   { value: "executive", label: "ผู้บริหาร" },
   { value: "guest", label: "ผู้ได้รับเชิญ" },
 ] as const;
 
-export const shirtSizes = ["S", "M", "L", "XL", "2XL", "3XL"] as const;
+/** 9 มทร. in Thai alphabetical order (as on /about), then `อื่น ๆ`. */
+const thaiCollator = new Intl.Collator("th");
+export const universityOptions = [
+  ...[...universities]
+    .sort((a, b) => thaiCollator.compare(a.name, b.name))
+    .map(({ code, name }) => ({ value: code, label: `${universityShortPrefix}${name}` })),
+  { value: "OTHER", label: "อื่น ๆ" },
+];
 
-const optionalText = (max: number) => z.string().trim().max(max, `กรอกไม่เกิน ${max} ตัวอักษร`);
-const requiredText = (label: string, max: number) => optionalText(max).min(1, `กรุณากรอก${label}`);
-const email = z.string().trim().toLowerCase().pipe(z.email("กรุณากรอกอีเมลให้ถูกต้อง").max(254, "อีเมลยาวเกินกำหนด"));
-const phone = z.string().trim().max(40).transform((value) => value.replace(/[\s()-]/g, ""))
-  .pipe(z.string().regex(/^\+?\d{8,15}$/, "กรุณากรอกหมายเลขโทรศัพท์ให้ถูกต้อง"));
+export const phoneMessage = "กรอกหมายเลขโทรศัพท์ 10 หลัก";
 
-const participantSchema = z.object({
-  prefix: optionalText(50),
-  firstName: requiredText("ชื่อ", 150),
-  lastName: requiredText("นามสกุล", 150),
-  firstNameEn: optionalText(150),
-  lastNameEn: optionalText(150),
-  email,
-  phone,
-  department: requiredText("หน่วยงาน", 255),
-  position: requiredText("ตำแหน่ง", 255),
-  attendeeType: z.string().pipe(z.enum(["", ...attendeeTypes.map(({ value }) => value)], "กรุณาเลือกประเภทผู้เข้าร่วมจากรายการ")),
-  diet: z.string().pipe(z.enum(foodOptions.map(({ value }) => value), "กรุณาเลือกประเภทอาหาร")),
-  dietNote: optionalText(500),
-  shirtSize: z.string().pipe(z.enum(["", ...shirtSizes], "กรุณาเลือกไซซ์เสื้อจากรายการ")),
-}).superRefine((participant, context) => {
-  if (participant.diet === "allergy" && !participant.dietNote) {
-    context.addIssue({ code: "custom", path: ["dietNote"], message: "กรุณาระบุอาหารที่แพ้" });
-  }
-  if (Boolean(participant.firstNameEn) !== Boolean(participant.lastNameEn)) {
-    const missing = participant.firstNameEn ? "lastNameEn" : "firstNameEn";
-    context.addIssue({ code: "custom", path: [missing], message: "กรุณากรอกทั้งชื่อและนามสกุลภาษาอังกฤษ" });
-  }
+const text = (max: number) => z.string().trim().max(max, `กรอกไม่เกิน ${max} ตัวอักษร`);
+const requiredText = (message: string, max: number) => text(max).min(1, message);
+const choice = <T extends string>(values: readonly T[], message: string) =>
+  z.string().refine((value): value is T => (values as readonly string[]).includes(value), message);
+
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email("กรอกอีเมลให้ถูกต้อง").max(254, "อีเมลยาวเกินกำหนด"));
+
+const phoneSchema = z
+  .string()
+  .max(40, phoneMessage)
+  .transform((value) => value.replace(/[\s-]/g, ""))
+  .pipe(z.string().regex(/^0\d{9}$/, phoneMessage));
+
+/** Step ① fields for one attendee (same fields per row in group mode). */
+export const participantSchema = z.object({
+  prefix: choice(prefixOptions.map(({ value }) => value), "เลือกคำนำหน้า"),
+  firstNameTh: requiredText("กรอกชื่อ", 150),
+  lastNameTh: requiredText("กรอกนามสกุล", 150),
+  fullNameEn: requiredText("กรอกชื่อ–นามสกุล ภาษาอังกฤษ", 200),
+  email: emailSchema,
+  phone: phoneSchema,
+  universityCode: choice(universityOptions.map(({ value }) => value), "เลือกมหาวิทยาลัย"),
+  organization: requiredText("กรอกหน่วยงาน", 255),
+  position: text(255),
+  attendeeType: choice(attendeeTypes.map(({ value }) => value), "เลือกประเภทผู้เข้าร่วม"),
+  diet: choice(dietOptions.map(({ value }) => value), "เลือกประเภทอาหาร"),
 });
 
-const universityCodes = [...universities.map(({ code }) => code), "OTHER"];
-
-export const registrationDetailsSchema = z.object({
-  mode: z.enum(["individual", "group"]),
-  universityCode: z.string().pipe(z.enum(universityCodes, "กรุณาเลือกมหาวิทยาลัยหรือสังกัด")),
-  universityOther: optionalText(200),
-  coordinatorEmail: optionalText(254),
-  participants: z.array(participantSchema).min(1, "กรุณาเพิ่มผู้เข้าร่วมอย่างน้อย 1 คน")
-    .max(maxParticipants, `เพิ่มผู้เข้าร่วมได้สูงสุด ${maxParticipants} คนต่อรายการ`),
-}).superRefine((details, context) => {
-  if (details.mode === "individual" && details.participants.length !== 1) {
-    context.addIssue({ code: "custom", path: ["participants"], message: "รายการรายบุคคลต้องมีผู้เข้าร่วม 1 คน" });
-  }
-  if (details.mode === "group" && !email.safeParse(details.coordinatorEmail).success) {
-    context.addIssue({ code: "custom", path: ["coordinatorEmail"], message: "กรุณากรอกอีเมลผู้ประสานงานให้ถูกต้อง" });
-  }
-  if (details.universityCode === "OTHER" && !details.universityOther) {
-    context.addIssue({ code: "custom", path: ["universityOther"], message: "กรุณาระบุชื่อสังกัด" });
-  }
-
-  const emails = new Set<string>();
-  details.participants.forEach((participant, index) => {
-    if (emails.has(participant.email)) {
-      context.addIssue({ code: "custom", path: ["participants", index, "email"], message: "อีเมลซ้ำในรายการนี้ กรุณาตรวจสอบผู้เข้าร่วม" });
-    }
-    emails.add(participant.email);
+export const participantsSchema = z
+  .array(participantSchema)
+  .min(1, "เพิ่มผู้เข้าร่วมอย่างน้อย 1 คน")
+  .max(maxParticipants, `เพิ่มผู้เข้าร่วมได้สูงสุด ${maxParticipants} คนต่อครั้ง`)
+  .superRefine((participants, context) => {
+    const seen = new Set<string>();
+    participants.forEach((participant, index) => {
+      if (seen.has(participant.email)) {
+        context.addIssue({ code: "custom", path: [index, "email"], message: "อีเมลซ้ำกับผู้เข้าร่วมคนอื่นในรายการนี้" });
+      }
+      seen.add(participant.email);
+    });
   });
-});
 
-export const registrationPrivacySchema = z.object({
-  notice: z.boolean().refine(Boolean, "กรุณารับทราบประกาศความเป็นส่วนตัวก่อนส่งรายการ"),
-  directory: z.boolean(),
-  sponsor: z.boolean(),
-});
+/** Step ① as a whole. */
+export const detailsSchema = z
+  .object({
+    mode: z.enum(["individual", "group"]),
+    coordinatorEmail: z.string(),
+    participants: participantsSchema,
+  })
+  .superRefine((details, context) => {
+    if (details.mode === "individual" && details.participants.length !== 1) {
+      context.addIssue({ code: "custom", path: ["participants"], message: "ลงทะเบียนรายคนได้ครั้งละ 1 คน" });
+    }
+    if (details.mode === "group" && !emailSchema.safeParse(details.coordinatorEmail).success) {
+      context.addIssue({ code: "custom", path: ["coordinatorEmail"], message: "กรอกอีเมลผู้ประสานงานให้ถูกต้อง" });
+    }
+  });
 
-export const registrationSubmissionSchema = registrationDetailsSchema.safeExtend({
-  privacy: registrationPrivacySchema,
-  noticeVersion: z.string().trim().min(1).max(30),
-  requestKey: z.uuid(),
-}).superRefine((submission, context) => {
-  if (submission.mode === "group" && (submission.privacy.directory || submission.privacy.sponsor)) {
-    context.addIssue({ code: "custom", path: ["privacy", "notice"], message: "ผู้เข้าร่วมแต่ละคนเป็นผู้เลือกให้ความยินยอมด้วยตนเอง" });
-  }
-});
+/** Step ②: allergy details per row, consent (individual) or notice acknowledgement (group). */
+export const privacyStepSchema = z
+  .object({
+    mode: z.enum(["individual", "group"]),
+    diets: z.array(z.string()),
+    dietNotes: z.array(text(500)),
+    consentEventOps: z.boolean(),
+    consentSponsorShare: z.boolean(),
+    noticeAcknowledged: z.boolean(),
+  })
+  .superRefine((step, context) => {
+    step.diets.forEach((diet, index) => {
+      if (diet === "allergy" && !step.dietNotes[index]) {
+        context.addIssue({ code: "custom", path: ["dietNotes", index], message: "ระบุอาหารที่แพ้" });
+      }
+    });
+    if (step.mode === "individual" && !step.consentEventOps) {
+      context.addIssue({ code: "custom", path: ["consentEventOps"], message: "ต้องยินยอมให้ใช้ข้อมูลเพื่อการจัดงานจึงจะลงทะเบียนได้" });
+    }
+    if (step.mode === "group" && !step.noticeAcknowledged) {
+      context.addIssue({ code: "custom", path: ["noticeAcknowledged"], message: "ยืนยันว่าได้แจ้งประกาศความเป็นส่วนตัวแก่ผู้เข้าร่วมแล้ว" });
+    }
+  });
 
-export type ParticipantFields = z.input<typeof participantSchema>;
-export type RegistrationDetails = z.input<typeof registrationDetailsSchema>;
-export type RegistrationPrivacy = z.input<typeof registrationPrivacySchema>;
+/** What the server action accepts. */
+export const registrationSubmissionSchema = z
+  .object({
+    requestKey: z.uuid(),
+    noticeVersion: z.string().trim().min(1).max(30),
+    mode: z.enum(["individual", "group"]),
+    coordinatorEmail: z.string().max(254),
+    participants: z.array(participantSchema.extend({ dietNote: text(500) })).min(1).max(maxParticipants),
+    consent: z.object({ eventOps: z.boolean(), sponsorShare: z.boolean() }),
+    noticeAcknowledged: z.boolean(),
+  })
+  .superRefine((submission, context) => {
+    const details = detailsSchema.safeParse(submission);
+    if (!details.success) {
+      for (const issue of details.error.issues) context.addIssue({ code: "custom", path: issue.path, message: issue.message });
+    }
+    const privacy = privacyStepSchema.safeParse({
+      mode: submission.mode,
+      diets: submission.participants.map(({ diet }) => diet),
+      dietNotes: submission.participants.map(({ dietNote }) => dietNote),
+      consentEventOps: submission.consent.eventOps,
+      consentSponsorShare: submission.consent.sponsorShare,
+      noticeAcknowledged: submission.noticeAcknowledged,
+    });
+    if (!privacy.success) {
+      for (const issue of privacy.error.issues) {
+        const [field, index] = issue.path;
+        const path = field === "dietNotes" ? ["participants", index as number, "dietNote"]
+          : field === "consentEventOps" ? ["consent", "eventOps"]
+          : issue.path;
+        context.addIssue({ code: "custom", path, message: issue.message });
+      }
+    }
+    if (submission.mode === "group" && (submission.consent.eventOps || submission.consent.sponsorShare)) {
+      context.addIssue({ code: "custom", path: ["consent"], message: "ผู้เข้าร่วมแต่ละคนให้ความยินยอมด้วยตนเองเมื่อยืนยันอีเมล" });
+    }
+  });
+
+export type ParticipantInput = z.input<typeof participantSchema>;
 export type RegistrationSubmission = z.output<typeof registrationSubmissionSchema>;
 export type FieldErrors = Record<string, string>;
 

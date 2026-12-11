@@ -1,5 +1,6 @@
 "use server";
 
+import { getPrivacyNotice } from "@/content/site";
 import { saveRegistration } from "@/modules/registration/repository";
 import { registrationErrors, registrationSubmissionSchema, type FieldErrors } from "@/modules/registration/schema";
 import { getRegistrationSettings } from "@/modules/registration/settings";
@@ -15,7 +16,9 @@ export async function submitRegistration(input: unknown): Promise<SubmissionResu
 
   const parsed = registrationSubmissionSchema.safeParse(input);
   if (!parsed.success) return { status: "invalid", errors: registrationErrors(parsed.error) };
-  if (parsed.data.noticeVersion !== settings.noticeVersion) return { status: "notice-changed" };
+
+  const notice = await getPrivacyNotice();
+  if (parsed.data.noticeVersion !== notice.version) return { status: "notice-changed" };
 
   try {
     return await saveRegistration(settings.databaseUrl, parsed.data);

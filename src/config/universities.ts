@@ -11,3 +11,9 @@ export const universities = [
 ] as const;
 
 export const universityPrefix = "มหาวิทยาลัยเทคโนโลยีราชมงคล";
+
+/** Host university of ARIT NET 11. */
+export const hostUniversityCode = "RMUTL";
+
+/** Short Thai name used in forms, e.g. `มทร.ล้านนา`. */
+export const universityShortPrefix = "มทร.";

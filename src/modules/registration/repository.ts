@@ -15,12 +15,14 @@ function isDuplicateKey(error: unknown) {
 
 export async function saveRegistration(databaseUrl: string, submission: RegistrationSubmission) {
   pool ??= createPool(databaseUrl);
-  const { requestKey, mode, universityCode, noticeVersion, privacy, participants } = submission;
-  const universityOther = universityCode === "OTHER" ? submission.universityOther : null;
-  const coordinatorEmail = mode === "group" ? submission.coordinatorEmail.toLowerCase() : participants[0].email;
-  const requestHash = createHash("sha256").update(JSON.stringify({
-    mode, universityCode, universityOther, coordinatorEmail, noticeVersion, privacy, participants,
-  })).digest();
+  const { requestKey, mode, noticeVersion, consent, participants } = submission;
+  const coordinatorEmail = mode === "group" ? submission.coordinatorEmail.trim().toLowerCase() : participants[0].email;
+  // Group registration never records consent on someone else's behalf.
+  const consentEventOps = mode === "individual" && consent.eventOps;
+  const consentSponsorShare = mode === "individual" && consent.sponsorShare;
+  const requestHash = createHash("sha256")
+    .update(JSON.stringify({ mode, coordinatorEmail, noticeVersion, consent, participants }))
+    .digest();
   const publicId = randomUUID();
   const connection = await pool.getConnection();
 
@@ -31,9 +33,9 @@ export async function saveRegistration(databaseUrl: string, submission: Registra
     try {
       [registration] = await connection.execute<ResultSetHeader>(
         `INSERT INTO registrations
-          (public_id, request_key, request_hash, mode, university_code, university_other, coordinator_email, notice_version)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [publicId, requestKey, requestHash, mode, universityCode, universityOther, coordinatorEmail, noticeVersion],
+          (public_id, request_key, request_hash, mode, coordinator_email, notice_version)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [publicId, requestKey, requestHash, mode, coordinatorEmail, noticeVersion],
       );
     } catch (error) {
       if (!isDuplicateKey(error)) throw error;
@@ -51,28 +53,29 @@ export async function saveRegistration(databaseUrl: string, submission: Registra
 
     const rows = participants.map((participant) => [
       registration.insertId,
-      participant.prefix || null,
-      participant.firstName,
-      participant.lastName,
-      participant.firstNameEn || null,
-      participant.lastNameEn || null,
+      participant.prefix,
+      participant.firstNameTh,
+      participant.lastNameTh,
+      participant.fullNameEn,
       participant.email,
       participant.phone,
-      participant.department,
-      participant.position,
-      participant.attendeeType || null,
+      participant.universityCode,
+      participant.organization,
+      participant.position || null,
+      participant.attendeeType,
       participant.diet,
       participant.diet === "allergy" ? participant.dietNote : null,
-      participant.shirtSize || null,
-      privacy.directory,
-      privacy.sponsor,
+      consentEventOps,
+      consentSponsorShare,
+      consentEventOps ? new Date() : null,
     ]);
 
     const placeholders = rows.map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").join(", ");
     await connection.execute(
       `INSERT INTO registration_participants
-        (registration_id, name_prefix, first_name, last_name, first_name_en, last_name_en, email, phone,
-         department, position_title, attendee_type, food_type, food_allergy, shirt_size, directory_consent, sponsor_consent)
+        (registration_id, name_prefix, first_name_th, last_name_th, full_name_en, email, phone,
+         university_code, organization, position_title, attendee_type, diet, diet_note,
+         consent_event_ops, consent_sponsor_share, consented_at)
        VALUES ${placeholders}`,
       rows.flat(),
     );

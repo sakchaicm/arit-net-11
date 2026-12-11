@@ -13,12 +13,21 @@ export const publicRoutes = {
   about: { path: "/about", label: "เกี่ยวกับงาน" },
   schedule: { path: "/schedule", label: "กำหนดการ" },
   speakers: { path: "/speakers", label: "วิทยากร" },
-  venue: { path: "/venue", label: "สถานที่จัดงาน" },
-  universities: { path: "/universities", label: "เครือข่าย 9 มทร." },
+  venue: { path: "/venue", label: "สถานที่" },
   sponsors: { path: "/sponsors", label: "ผู้สนับสนุน" },
-  contact: { path: "/contact", label: "ติดต่อ" },
-  registration: { path: "/registration", label: "การลงทะเบียน" },
+  privacy: { path: "/privacy", label: "นโยบายความเป็นส่วนตัว" },
+  registration: { path: "/registration", label: "ลงทะเบียน" },
+  login: { path: "/login", label: "เข้าสู่ระบบ" },
 } as const;
+
+/** Main navigation (header `เมนูหลัก` and footer `เมนู`), in design order. */
+export const mainNavigation = [
+  publicRoutes.about,
+  publicRoutes.schedule,
+  publicRoutes.speakers,
+  publicRoutes.venue,
+  publicRoutes.sponsors,
+] as const;
 
 export type PublicRoute = (typeof publicRoutes)[keyof typeof publicRoutes];
 

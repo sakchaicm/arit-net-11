@@ -1,147 +1,122 @@
-import Image from "next/image";
-import {
-  ArrowRight,
-  CalendarDays,
-  Handshake,
-  MapPin,
-  Mic,
-  Network,
-  PanelsTopLeft,
-  Ticket,
-} from "lucide-react";
-import { PublicShell } from "@/components/public-shell";
-import { eventTitle, lanternImage, publicMetadata, publicRoutes } from "@/config/public-site";
-import { getRegistrationSettings } from "@/modules/registration/settings";
+import Link from "next/link";
+import { ArrowRight, CalendarDays, Clock, House, MapPin, Store, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { CtaBand } from "@/components/site/CtaBand";
+import { SiteShell } from "@/components/site/SiteShell";
+import { Button } from "@/components/ui/Button";
+import { publicMetadata, publicRoutes } from "@/config/public-site";
+import { getEventSummary, pendingText } from "@/content/site";
 
 export const metadata = publicMetadata(
   publicRoutes.home,
-  `ติดตามกำหนดการ สถานที่ และการลงทะเบียน ${eventTitle} โดยมหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา`,
+  "ข้อมูลงาน กำหนดการ วิทยากร สถานที่ และการลงทะเบียน ARIT NET 11 การประชุมเครือข่ายสำนักวิทยบริการและเทคโนโลยีสารสนเทศ 9 มทร. ครั้งที่ 11",
 );
 
-const eventDetails = [
-  { icon: CalendarDays, label: "วันจัดงาน", value: "รอประกาศ" },
-  { icon: MapPin, label: "สถานที่", value: "รอประกาศ" },
-  { icon: Network, label: "เครือข่าย", value: "9 มหาวิทยาลัยเทคโนโลยีราชมงคล" },
+const participantLinks: { icon: LucideIcon; title: string; description: string; href: string; cta: string }[] = [
+  { icon: Clock, title: "กำหนดการ", description: "กำหนดการตามวันและห้องประชุม [รอประกาศ]", href: publicRoutes.schedule.path, cta: "ดูกำหนดการ" },
+  { icon: Users, title: "วิทยากร", description: "รายชื่อวิทยากรและหัวข้อบรรยาย [รอประกาศ]", href: publicRoutes.speakers.path, cta: "ดูวิทยากร" },
+  { icon: MapPin, title: "สถานที่", description: "สถานที่จัดงาน การเดินทาง และที่พัก [รอประกาศ]", href: publicRoutes.venue.path, cta: "ดูสถานที่" },
+  { icon: Store, title: "ผู้สนับสนุน", description: "ผู้สนับสนุนและบูธภายในงาน [รอประกาศ]", href: publicRoutes.sponsors.path, cta: "ดูผู้สนับสนุน" },
 ];
 
-const programTopics = [
-  { icon: Mic, title: "แลกเปลี่ยนความรู้", description: "แบ่งปันประสบการณ์ด้านการให้บริการและการพัฒนาเทคโนโลยีสารสนเทศ" },
-  { icon: PanelsTopLeft, title: "นวัตกรรมดิจิทัล", description: "ทำความรู้จักแนวทาง เทคโนโลยี และผลงานจากเครือข่ายมหาวิทยาลัย" },
-  { icon: Handshake, title: "ความร่วมมือระหว่างมหาวิทยาลัย", description: "สร้างความร่วมมือระหว่าง 9 มทร. ผ่านการพบปะและกิจกรรมร่วมกัน" },
-];
+const arrowLink = "inline-flex min-h-11 items-center gap-2 text-body font-semibold text-text-link underline underline-offset-4 hover:text-primary-hover";
 
-export default function Home() {
+export default async function HomePage() {
+  const event = await getEventSummary();
+  const facts: { icon: LucideIcon; label: string; value: string }[] = [
+    { icon: CalendarDays, label: "วันจัดงาน", value: event.dates ?? "[วันที่ · รอประกาศ]" },
+    { icon: MapPin, label: "สถานที่", value: event.venueName ?? "[สถานที่ · รอประกาศ]" },
+    { icon: House, label: "เจ้าภาพ", value: event.host },
+  ];
+
   return (
-    <PublicShell route={publicRoutes.home}>
-      <section className="hero theme-dark relative isolate" aria-labelledby="hero-title">
-        <div className="hero-media" aria-hidden="true">
-          <Image
-            src={lanternImage}
-            alt=""
-            fill
-            preload
-            sizes="(min-width: 768px) 67vw, 100vw"
-            className="object-cover"
-          />
-        </div>
-        <div className="site-width hero-inner relative">
-          <div className="hero-copy">
-            <p className="hero-title font-bold text-text-heading" lang="en">ARIT NET <span>11</span></p>
-            <h1 id="hero-title" className="mt-4 text-h1 font-semibold text-balance">{eventTitle}</h1>
-            <p className="mt-4 max-w-md text-body text-text">
-              พื้นที่แลกเปลี่ยนความรู้และสร้างความร่วมมือด้านเทคโนโลยีสารสนเทศ โดยมหาวิทยาลัยเทคโนโลยี<wbr /><span className="whitespace-nowrap">ราชมงคลล้านนา</span>
+    <SiteShell currentPath={publicRoutes.home.path} event={event}>
+      <section aria-labelledby="hero-title" className="theme-dark py-24">
+        <div className="mx-auto flex max-w-[72rem] flex-wrap items-center gap-12 px-6">
+          <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-6">
+            <p className="text-label font-semibold tracking-[0.08em] text-accent-text" lang="en">
+              {event.eyebrow}
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-8">
-              <a href={publicRoutes.registration.path} className="button button-accent">
-                ข้อมูลการลงทะเบียน <ArrowRight size={17} aria-hidden="true" />
-              </a>
-              <a href={publicRoutes.about.path} className="hero-more">
-                รู้จักงาน <ArrowRight size={16} aria-hidden="true" />
-              </a>
+            <h1 id="hero-title" className="text-[clamp(2rem,1.3rem+2.6vw,3.25rem)] leading-[1.25] font-bold">
+              {event.title}
+            </h1>
+            <p className="max-w-[38rem] text-body-lg text-text">{event.tagline}</p>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild variant="accent" size="lg">
+                <Link href={publicRoutes.registration.path}>ลงทะเบียน</Link>
+              </Button>
+              <Link
+                href={publicRoutes.schedule.path}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-border-control px-6 text-body font-semibold text-text-heading transition-colors hover:bg-surface"
+              >
+                ดูกำหนดการ
+              </Link>
             </div>
           </div>
+          <div className="min-w-0 flex-[1_1_20rem] rounded-lg border border-border bg-surface px-6 pt-2 pb-6">
+            <dl>
+              {facts.map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex items-start gap-3 border-b border-border py-4">
+                  <Icon size={20} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0 text-accent" />
+                  <div className="flex flex-col">
+                    <dt className="text-label text-text-muted">{label}</dt>
+                    <dd className="text-h5 font-semibold text-text-heading">{value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-body-sm text-text-muted">ช่วงเปิดลงทะเบียน: {event.registrationWindow ?? pendingText}</p>
+          </div>
         </div>
       </section>
 
-      <dl className="site-width event-details relative z-10 grid rounded-xl border border-border bg-surface shadow-2 sm:grid-cols-3">
-        {eventDetails.map(({ icon: Icon, label, value }) => (
-          <div key={label} className="event-detail">
-            <Icon size={21} strokeWidth={1.65} aria-hidden="true" />
-            <div>
-              <dt className="text-caption text-text-muted">{label}</dt>
-              <dd className="mt-0.5 text-label font-semibold text-text-heading">{value}</dd>
+      <section aria-labelledby="about-title" className="bg-surface py-20">
+        <div className="mx-auto flex max-w-[72rem] flex-wrap items-start gap-x-16 gap-y-8 px-6">
+          <div className="flex min-w-0 flex-[1_1_22rem] flex-col gap-3">
+            <h2 id="about-title" className="text-h2 font-semibold">
+              เกี่ยวกับงาน
+            </h2>
+            <p className="text-body-lg text-text">{event.summary}</p>
+            <Link href={publicRoutes.about.path} className={arrowLink}>
+              อ่านเกี่ยวกับงาน
+              <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+            </Link>
+          </div>
+          <dl className="flex min-w-0 flex-[1_1_18rem] flex-wrap gap-6">
+            <div className="flex-[1_1_8rem] border-t-2 border-primary pt-3">
+              <dt className="text-body-sm text-text-muted">มหาวิทยาลัยในเครือข่าย</dt>
+              <dd className="nums-tabular text-kpi-lg font-semibold text-text-heading">{event.universityCount}</dd>
             </div>
-          </div>
-        ))}
-      </dl>
-
-      <section className="site-width content-section grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20" aria-labelledby="about-title">
-        <div>
-          <p className="section-label">เกี่ยวกับงาน</p>
-          <h2 id="about-title" className="mt-2 text-h1 font-bold text-balance">เวทีความร่วมมือของเครือข่าย 9 มทร.</h2>
-          <p className="mt-4 max-w-[30rem] text-body text-text-muted">
-            ARIT NET 11 เปิดพื้นที่ให้บุคลากรจากเครือข่ายมหาวิทยาลัยเทคโนโลยีราชมงคลได้พบปะ แลกเปลี่ยนประสบการณ์ และต่อยอดการทำงานด้านเทคโนโลยีสารสนเทศร่วมกันในบริบทของล้านนา
-          </p>
-          <a href={publicRoutes.universities.path} className="mt-4 inline-flex min-h-11 items-center rounded-sm text-label text-text-link underline underline-offset-4">ดูรายชื่อมหาวิทยาลัยในเครือข่าย</a>
-        </div>
-        <ul className="divide-y divide-border border-y border-border">
-          {programTopics.map(({ icon: Icon, title, description }) => (
-            <li className="flex items-start gap-4 py-4.5" key={title}>
-              <span className="icon-tile"><Icon size={23} strokeWidth={1.6} aria-hidden="true" /></span>
-              <div>
-                <h3 className="text-h5 font-semibold">{title}</h3>
-                <p className="mt-1 text-body-sm text-text-muted">{description}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="border-y border-border bg-bg" aria-labelledby="program-title">
-        <div className="site-width content-section">
-          <h2 id="program-title" className="text-h1 font-bold">กำหนดการและวิทยากร</h2>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2">
-            <article className="info-card">
-              <span className="icon-tile"><CalendarDays size={22} aria-hidden="true" /></span>
-              <h3 className="mt-4 text-h4 font-semibold"><a href={publicRoutes.schedule.path} className="nav-link rounded-sm">กำหนดการ</a></h3>
-              <p className="mt-1 text-body-sm text-text-muted">วันและเวลาของแต่ละกิจกรรมจะประกาศเมื่อยืนยันแล้ว</p>
-            </article>
-            <article className="info-card">
-              <span className="icon-tile"><Mic size={22} aria-hidden="true" /></span>
-              <h3 className="mt-4 text-h4 font-semibold"><a href={publicRoutes.speakers.path} className="nav-link rounded-sm">วิทยากร</a></h3>
-              <p className="mt-1 text-body-sm text-text-muted">รายชื่อวิทยากรและหัวข้อบรรยายอยู่ระหว่างการจัดเตรียม</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <div className="site-width content-section grid gap-10 md:grid-cols-2 md:gap-12">
-        <section className="border-b border-border pb-8 md:border-b-0 md:border-r md:pb-0 md:pr-10" aria-labelledby="venue-title">
-          <span className="icon-tile"><MapPin size={22} aria-hidden="true" /></span>
-          <h2 id="venue-title" className="mt-4 text-h2 font-semibold"><a href={publicRoutes.venue.path} className="nav-link rounded-sm">สถานที่จัดงาน</a></h2>
-          <p className="mt-2 text-body-sm text-text-muted">รอประกาศสถานที่และรายละเอียดการเดินทางจากผู้จัดงาน</p>
-        </section>
-        <section aria-labelledby="partners-title">
-          <span className="icon-tile"><Handshake size={22} aria-hidden="true" /></span>
-          <h2 id="partners-title" className="mt-4 text-h2 font-semibold"><a href={publicRoutes.sponsors.path} className="nav-link rounded-sm">ผู้สนับสนุน</a></h2>
-          <p className="mt-2 text-body-sm text-text-muted">รอประกาศรายชื่อผู้สนับสนุนและข้อมูลบูธกิจกรรม</p>
-        </section>
-      </div>
-
-      <section className="theme-dark border-b border-border" aria-labelledby="registration-title">
-        <div className="site-width content-section flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-md border border-border-control text-accent-text">
-              <Ticket size={24} strokeWidth={1.65} aria-hidden="true" />
-            </span>
-            <div>
-              <h2 id="registration-title" className="text-h2 font-semibold">การลงทะเบียน</h2>
-              <p className="mt-2 text-body-sm text-text">ติดตามวันเปิดรับและขั้นตอนการเข้าร่วมได้ที่ <a href={publicRoutes.registration.path} className="rounded-sm text-text-link underline underline-offset-4">หน้าลงทะเบียน</a></p>
+            <div className="flex-[1_1_8rem] border-t-2 border-primary pt-3">
+              <dt className="text-body-sm text-text-muted">ครั้งที่</dt>
+              <dd className="nums-tabular text-kpi-lg font-semibold text-text-heading">{event.edition}</dd>
             </div>
-          </div>
-          <p className="event-status">{getRegistrationSettings() ? "เปิดรับลงทะเบียน" : "ยังไม่เปิดลงทะเบียน"}</p>
+          </dl>
         </div>
       </section>
-    </PublicShell>
+
+      <section aria-labelledby="participants-title" className="bg-bg py-20">
+        <div className="mx-auto flex max-w-[72rem] flex-col gap-10 px-6">
+          <h2 id="participants-title" className="max-w-[44rem] text-h2 font-semibold">
+            ข้อมูลสำหรับผู้เข้าร่วม
+          </h2>
+          <div className="flex flex-wrap gap-6">
+            {participantLinks.map(({ icon: Icon, title, description, href, cta }) => (
+              <article key={href} className="flex min-w-0 flex-[1_1_14rem] flex-col gap-2 rounded-lg border border-border bg-surface p-6">
+                <Icon size={28} strokeWidth={1.75} aria-hidden="true" className="text-primary" />
+                <h3 className="text-h4 font-semibold">{title}</h3>
+                <p className="flex-1 text-body-sm text-text-muted">{description}</p>
+                <Link href={href} className={arrowLink}>
+                  {cta}
+                  <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <CtaBand registrationWindow={event.registrationWindow} className="pt-20" />
+    </SiteShell>
   );
 }
