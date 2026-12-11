@@ -27,6 +27,7 @@ describe("/ (Home)", () => {
     expect(logo.getAttribute("src")).toContain("/brand/logo-lockup-on-dark.svg");
     const background = hero.querySelector('img[src*="hero-bg"]')!;
     expect(background).not.toBeNull();
+    expect(background.getAttribute("srcset")).toBe("/brand/hero-bg-1280.webp 1280w, /brand/hero-bg.webp 2560w");
     expect(background).toHaveAttribute("alt", "");
     expect(background).toHaveAttribute("aria-hidden", "true");
   });

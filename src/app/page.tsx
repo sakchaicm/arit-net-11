@@ -50,19 +50,23 @@ export default async function HomePage() {
   return (
     <SiteShell currentPath={publicRoutes.home.path} event={event}>
       <section aria-labelledby="hero-title" className="theme-dark relative isolate overflow-hidden">
-        <Image
-          src="/brand/hero-bg.jpg"
+        {/* Pre-encoded line art (WebP, full-resolution chroma) served as-is: the image optimizer's
+            q75 re-encode softens the thin lantern strokes. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/hero-bg.webp"
+          srcSet="/brand/hero-bg-1280.webp 1280w, /brand/hero-bg.webp 2560w"
+          sizes="100vw"
           alt=""
           aria-hidden="true"
-          fill
-          preload
-          sizes="100vw"
-          className="-z-20 object-cover object-top"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 -z-20 size-full object-cover object-top"
         />
         {/* Keeps the copy readable where the lanterns sit behind it on narrow screens. */}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-bg/70 lg:bg-transparent" />
-        <div className="mx-auto flex max-w-[72rem] flex-col items-center gap-12 px-6 pt-20 pb-16 sm:pt-24">
-          <div className="flex max-w-[46rem] flex-col items-center gap-6 text-center">
+        <div className="mx-auto flex max-w-[72rem] flex-col items-center gap-10 px-6 pt-12 pb-12 sm:pt-16">
+          <div className="flex max-w-[46rem] flex-col items-center gap-5 text-center">
             <Image
               src="/brand/logo-lockup-on-dark.svg"
               alt="ARIT NET 11 · 9 Rajamangala University"
@@ -70,7 +74,7 @@ export default async function HomePage() {
               height={207}
               unoptimized
               preload
-              className="h-auto w-[min(18rem,72vw)]"
+              className="h-auto w-[min(15rem,64vw)]"
             />
             <p className="text-label font-semibold tracking-[0.08em] text-accent-text" lang="en">
               {event.eyebrow}
