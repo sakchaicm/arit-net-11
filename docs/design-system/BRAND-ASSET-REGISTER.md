@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| เวอร์ชัน | 0.1 (Draft) |
-| วันที่ | 2026-12-10 |
+| เวอร์ชัน | 0.2 (Draft) |
+| วันที่ | 2026-12-10, ปรับปรุง 2026-12-11 |
 | สถานะ | ทะเบียนเริ่มต้น — **ยังไม่มี asset ใดมีสถานะ Approved** |
 
 ## นิยามสถานะ
@@ -70,6 +70,18 @@
 | DS-02 | Typography scale + font pairing v0.1 | `src/config/fonts.ts`, `TYPOGRAPHY.md` | PROPOSED |
 | DS-03 | Typed brand config | `src/config/brand.ts` | PROPOSED |
 | DS-04 | Brand analysis | `BRAND-ANALYSIS.md` | PROPOSED |
+| DS-05 | Brand guidelines ชั่วคราวสำหรับ digital | `BRAND-GUIDELINES.md` | PROPOSED |
+| DS-06 | Spacing และ layout 4 แบบ | `SPACING-AND-LAYOUT.md` | PROPOSED |
+| DS-07 | Specification ของ 8 หน้าจอ | `UI-UX-SPECIFICATION.md` | PROPOSED |
+| DS-08 | Component inventory (34 + 2 brand slot) | `COMPONENT-INVENTORY.md` | PROPOSED |
+| DS-09 | Responsive standard | `RESPONSIVE-STANDARD.md` | PROPOSED |
+| DS-10 | Accessibility standard | `ACCESSIBILITY-STANDARD.md` | PROPOSED |
+
+### ไฟล์ที่ยังไม่ได้ขึ้นทะเบียน
+
+โฟลเดอร์ `design/` ใน working copy มีภาพ `Gemini_Generated_Image_*` ที่อยู่นอกชุดไฟล์ใน Git จึงต้องยืนยันที่มา สิทธิ์การใช้ และสถานะอนุมัติก่อนเพิ่มในทะเบียนหรือใช้ใน production
+
+หน้า Home ใช้ [ภาพประกอบโคมล้านนา](../../public/images/lanna-lantern.webp) ที่สร้างด้วย AI ภาพประกอบนี้ยังรอการพิจารณาสำหรับการใช้ในงานจริง ดู `DESIGN-DECISION-LOG.md` ส่วน “การเปลี่ยนแปลงพร้อมกัน”
 
 ---
 

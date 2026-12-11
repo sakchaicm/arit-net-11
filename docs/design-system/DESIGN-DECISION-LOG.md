@@ -2,16 +2,35 @@
 
 | | |
 |---|---|
-| เวอร์ชัน | 0.1 (Draft) |
-| วันที่ | 2026-12-10 |
+| เวอร์ชัน | 0.2 (Draft) |
+| วันที่ | 2026-12-10, ปรับปรุง 2026-12-11 |
 | สถานะ | ทุกรายการเป็น **PROPOSED** จนกว่าคณะกรรมการจัดงาน ARIT NET 11 จะพิจารณา |
 
-## ข้อจำกัดของรอบนี้
+## ข้อจำกัดของรอบแรก (2026-12-10)
 
-- **ไม่มี repository ของโครงการให้ตรวจ** — ยังไม่ได้อ่าน CONTEXT.md, AGENTS.md, SRS, SDD หรือเอกสาร UI/UX เดิม
-- การเปรียบเทียบกับ frontend baseline `#353940` ทำได้เฉพาะระดับหลักการ (DD-001) ยังไม่ได้เทียบกับ code จริง
-- SRS requirement mapping ยังทำไม่ได้
-- งานรอบนี้สร้างเป็น package ใหม่ ไม่ได้เขียนทับไฟล์ใดของโครงการ
+- รอบแรกทำโดยไม่มี repository ให้ตรวจ ข้อจำกัดเดิมถูกแทนที่ด้วยผลการตรวจด้านล่าง
+
+## ผลการตรวจ repository (2026-12-11)
+
+- ปัจจุบัน repo มี `AGENTS.md` และ [เอกสารอ้างอิง Master Plan](../references/ARIT-NET-11-MASTER-PLAN.md) ซึ่งเชื่อมไปยัง SRS และ SDD ใน Notion ร่าง platform design spec ที่ใช้ระหว่างออกแบบยังอยู่นอกชุดเอกสารที่เผยแพร่ใน Git
+- **ไม่พบ code ของ frontend เดิมที่ใช้ `#353940` เป็น baseline** เมื่อเริ่มตรวจ `src/` มีเพียง `app/layout.tsx`, `config/brand.ts`, `config/fonts.ts`, `styles/tokens.css` จึงไม่มี code ที่ต้องไล่แทนที่ตาม DD-001 การเปรียบเทียบกับ baseline ยังคงทำได้เฉพาะระดับหลักการ
+- **มีการแก้ไข repo จากที่อื่นระหว่างรอบนี้** (ดู "การเปลี่ยนแปลงพร้อมกัน" ด้านล่าง)
+- ไม่มี business logic ใน repo จึงไม่มีฟังก์ชันเดิมที่ต้องรักษา
+- ไฟล์ที่ root เป็นฉบับแยกจากชุดอ้างอิงปัจจุบันใน `docs/design-system/` และ `src/styles/`
+- โฟลเดอร์ `design/` ใน working copy มีภาพที่อยู่นอกทะเบียนไฟล์แบรนด์ ดูสถานะใน `BRAND-ASSET-REGISTER.md`
+- รอบนี้เขียนเฉพาะเอกสาร ไม่ได้รัน `npm run build`, `typecheck` หรือ `lint` บนเครื่องของผู้ใช้
+
+---
+
+## การเปลี่ยนแปลงพร้อมกันที่พบเมื่อ 2026-12-11
+
+ระหว่างเขียนเอกสารรอบที่สอง มีไฟล์ใหม่ปรากฏใน repo ที่ไม่ได้มาจากงานรอบนี้: `src/app/globals.css`, `src/app/page.tsx`, `src/app/icon.tsx`, `src/components/site-navigation.tsx`, README ฉบับแก้ไข และการอ้างถึง `docs/references/ARIT-NET-11-MASTER-PLAN.md` **รอบนี้ไม่ได้แก้ไฟล์เหล่านี้ และยังไม่ได้ตรวจทานเนื้อหาทั้งหมด** ประเด็นที่เห็นจากการอ่านผ่าน:
+
+| ประเด็น | ขัดกับ | ต้องตัดสิน |
+|---|---|---|
+| หน้า Home ใช้ภาพประกอบโคมที่สร้างด้วย AI จาก `/images/lanna-lantern.webp` | `BRAND-GUIDELINES.md` §8 และ `BRAND-ASSET-REGISTER.md` | ยืนยันการใช้ภาพประกอบก่อนเผยแพร่หน้า Home สำหรับงานจริง |
+| class `.brand-number` แสดงเลข "11" สีทองบนพื้น Navy ใน header | `BRAND-GUIDELINES.md` §2.1 (ไม่ใช้ตัวพิมพ์แทนโลโก้) | ใช้ต่อ หรือเปลี่ยนเป็น `LogoSlot` |
+| `globals.css` กำหนด `.site-width` (74rem), `.content-section`, `.button` เป็น class ของตัวเอง | `SPACING-AND-LAYOUT.md` §2 (container 72rem) และ `COMPONENT-INVENTORY.md` (Button เป็น component) | ให้เอกสารตาม code หรือ code ตามเอกสาร |
 
 ---
 
@@ -79,19 +98,54 @@
 
 ### DD-014 — รอบแรกส่งเฉพาะ Brand Analysis + Tokens
 - ตามที่ผู้ใช้เลือก 2026-12-10 และตาม brief ข้อ 12 ("Begin with Brand Analysis and Design Tokens")
-- **ยังไม่ได้ทำ:** BRAND-GUIDELINES, SPACING-AND-LAYOUT, UI-UX-SPECIFICATION, COMPONENT-INVENTORY, RESPONSIVE-STANDARD, ACCESSIBILITY-STANDARD, components ใน `src/components/`, และ preview 8 หน้าจอ
+- **รอบที่สอง (2026-12-11) ตามที่ผู้ใช้เลือก:** เขียน BRAND-GUIDELINES, SPACING-AND-LAYOUT, UI-UX-SPECIFICATION, COMPONENT-INVENTORY, RESPONSIVE-STANDARD, ACCESSIBILITY-STANDARD แล้ว (สถานะ PROPOSED)
+- **ยังไม่ได้ทำ:** component ตาม inventory และ preview ทั้ง 8 หน้าตาม specification (ผู้ใช้เลือกให้ทำ preview ทั้งแบบ route ใน Next.js และ Design canvas ในรอบถัดไป) หน้า Home และ `SiteNavigation` ที่มีอยู่ถูกพัฒนาแยกจากชุดนี้
+
+### DD-015 — โหลดฟอนต์ด้วย `@fontsource-variable/*` และผูกชื่อใน `globals.css`
+- **สถานะ:** `src/config/fonts.ts` โหลด Anuphan, Noto Sans Thai และ Inter ผ่าน `@fontsource-variable/*` ตาม `TYPOGRAPHY.md` §5 `src/app/globals.css` ผูกชื่อฟอนต์เข้ากับตัวแปรที่ `src/styles/tokens.css` ใช้
+
+### DD-016 — Spacing ฐาน 4px ใช้ scale ของ Tailwind v4 โดยไม่เพิ่ม token
+- **ตัดสินใจ:** จำกัดขั้นที่ใช้ตาม `SPACING-AND-LAYOUT.md` §1; container 4 แบบ (Public 72rem, Form 36rem, Participant 28rem, Admin 96rem)
+- **เหตุผล:** ลดจำนวน token ที่ต้องดูแล และ `tokens.css` ไม่ต้องแก้
+
+### DD-017 — พื้นที่สัมผัสมาตรฐาน 44×44px
+- **ตัดสินใจ:** control มาตรฐานสูง 44px; ขนาด 36px ใช้ได้เฉพาะ toolbar ของตารางใน Admin; ปุ่ม "สแกนคนถัดไป" 56px
+- **เหตุผล:** กำหนดเป้าสัมผัสขนาดใหญ่สำหรับใช้งานหน้างาน เกณฑ์ [WCAG 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) ใช้ 24×24 CSS px พร้อมข้อยกเว้น
+
+### DD-018 — Registration เป็น 3 ขั้น (ข้อมูล → ความเป็นส่วนตัว → ตรวจทาน)
+- **บริบท:** platform design spec S3 ระบุ 2 ขั้น
+- **ตัดสินใจ:** เพิ่มขั้นตรวจทานก่อนส่ง โดยขั้นที่สองแยกการรับทราบประกาศความเป็นส่วนตัวจากความยินยอมที่เลือกได้
+- **เหตุผล:** ลดการแก้ไขข้อมูลภายหลัง การทบทวนและแก้ไขก่อนยืนยันเป็นหนึ่งในวิธีป้องกันข้อผิดพลาดสำหรับกรณีที่เข้าเกณฑ์ [WCAG 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
+- **ผลกระทบ:** ต่างจาก platform design spec ต้องปรับเอกสารฉบับนั้นให้ตรงหากอนุมัติ
+
+### DD-019 — ตารางใน Admin และ Sponsor เปลี่ยนเป็นรายการ card ที่ต่ำกว่า `md`
+- **ทางเลือกที่ไม่เลือก:** เลื่อนแนวนอนทุกขนาดจอ — อ่านยากบนมือถือและซ่อนคอลัมน์สำคัญ
+
+### DD-020 — LuckyDrawWheel เป็นส่วนแสดงผลเท่านั้น
+- **ตัดสินใจ:** component ไม่สุ่ม รับผลจาก server ผ่าน prop `settleOn` (สอดคล้อง FR-LD-03); เมื่อเครือข่ายขาดจะแสดง error ไม่สุ่มที่ client; reduced motion ข้ามการหมุน
+- **เหตุผล:** ความโปร่งใสของการจับรางวัล และ brief ห้ามสร้าง prize selection ปลอม
+
+### DD-021 — ใช้ `LogoSlot` และ `MotifSlot` แทนโลโก้และ pattern จนกว่าจะได้ไฟล์ทางการ
+- **ตัดสินใจ:** เพิ่ม 2 component นอกรายการ 34 รายการของ brief; แสดงกรอบ placeholder ที่มีข้อความกำกับ ไม่วาดเลียนแบบ
+- **เหตุผล:** DD-010, DD-011 และ brief ห้ามวาดโลโก้ใหม่
+
+### DD-022 — Requirement mapping อ้างรหัส `FR-*` จาก platform design spec
+- **บริบท:** SRS ใน Notion เปิดได้จาก [เอกสารอ้างอิง Master Plan](../references/ARIT-NET-11-MASTER-PLAN.md)
+- **ตัดสินใจ:** คงรหัส `FR-*` จากร่างวิเคราะห์ที่ใช้ระหว่างออกแบบไว้ใน `UI-UX-SPECIFICATION.md` พร้อมคำอธิบายขอบเขตแต่ละหน้าจอ ร่างดังกล่าวอยู่นอกชุดเอกสารที่เผยแพร่ใน Git
+- **ผลกระทบ:** ต้องเทียบกับรหัส SRS ที่คณะกรรมการรับรองก่อนใช้ตรวจรับงาน
 
 ---
 
-## การตรวจสอบที่ทำแล้วในรอบนี้
+## บันทึกการตรวจสอบระหว่างจัดทำร่าง
 
 | รายการ | ผล |
 |---|---|
 | Contrast ratio ทุกคู่ที่อ้างใน COLOR-TOKENS.md | คำนวณด้วยสูตร WCAG แล้ว |
 | `tokens.css` compile ด้วย Tailwind CSS v4.3.5 | ผ่าน; utility เช่น `bg-primary`, `text-h1`, `nums-tabular` ถูกสร้าง |
 | `brand.ts` type-check (`tsc --strict`) | ผ่าน |
-| `fonts.ts` | **ยังไม่ได้ compile** (ต้องมีโครงการ Next.js) |
-| ทดสอบใน browser จริง, screen reader, CVD simulation | **ยังไม่ได้ทำ** |
+| ฟอนต์และหน้า Home | ตรวจ build, typecheck, lint, การใช้งานด้วยแป้นพิมพ์ และ layout 4 ขนาดจอระหว่างส่งมอบหน้า Home แล้ว |
+| การตรวจ Design System ทั้งชุดด้วย screen reader และ CVD simulation | รอดำเนินการ |
+| เอกสารรอบที่สอง: ชื่อ token, รหัส FR และลิงก์ไฟล์ตรวจเทียบกับไฟล์ใน repo | ตรวจแล้วด้วย script (2026-12-11) |
 
 ---
 
@@ -107,4 +161,9 @@
 | 6 | นโยบายเลขอารบิก/เลขไทย | TYPOGRAPHY §3 |
 | 7 | อนุมัติกฎการใช้โลโก้ชั่วคราว หรือส่งคู่มือทางการ | DD-010 |
 | 8 | ยืนยันชื่อเรียกและความเหมาะสมของลวดลายล้านนา | BRAND-ANALYSIS §8 |
-| 9 | ให้สิทธิ์เข้าถึง repository และ SRS/SDD | ข้อจำกัดของรอบนี้ |
+| 9 | ยืนยันฉบับ SRS/SDD ที่จะใช้ตรวจรับงาน | DD-022 |
+| 10 | กติกาบัญชีคะแนนใน P1 | UI-UX-SPECIFICATION ข้อ U1 |
+| 11 | รายการ G1–G5, L1–L4, A1–A4, U1–U7 ในเอกสารรอบที่สอง | BRAND-GUIDELINES §12, SPACING-AND-LAYOUT §10, ACCESSIBILITY-STANDARD §8, UI-UX-SPECIFICATION §10 |
+| 12 | ภาพในโฟลเดอร์ `design/` คืออะไร และควรขึ้นทะเบียนเป็น asset หรือไม่ | BRAND-ASSET-REGISTER |
+| 13 | ไฟล์ซ้ำที่ root ของ repo ควรลบหรือเก็บ | ผลการตรวจ repository |
+| 14 | ประเด็นที่ต้องทบทวนระหว่างหน้า Home ปัจจุบันกับข้อเสนอในเอกสารรอบที่สอง | การเปลี่ยนแปลงพร้อมกัน |
