@@ -20,6 +20,12 @@ describe("/ (Home)", () => {
     expect(document.querySelectorAll(".bg-accent")).toHaveLength(1);
   });
 
+  it("sets the hero title on three fixed lines", async () => {
+    render(await HomePage());
+    const lines = Array.from(screen.getByRole("heading", { level: 1 }).querySelectorAll(":scope > span")).map((s) => s.textContent);
+    expect(lines).toEqual(["การประชุมเครือข่าย", "สำนักวิทยบริการและเทคโนโลยีสารสนเทศ", "9 มทร. ครั้งที่ 11"]);
+  });
+
   it("dresses the hero in the brand lockup over the lantern background", async () => {
     render(await HomePage());
     const hero = screen.getByRole("heading", { level: 1 }).closest("section")!;

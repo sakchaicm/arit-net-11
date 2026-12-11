@@ -66,7 +66,7 @@ export default async function HomePage() {
         {/* Keeps the copy readable where the lanterns sit behind it on narrow screens. */}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-bg/70 lg:bg-transparent" />
         <div className="mx-auto flex max-w-[72rem] flex-col items-center gap-10 px-6 pt-12 pb-12 sm:pt-16">
-          <div className="flex max-w-[46rem] flex-col items-center gap-5 text-center">
+          <div className="flex max-w-[60rem] flex-col items-center gap-5 text-center">
             <Image
               src="/brand/logo-lockup-on-dark.svg"
               alt="ARIT NET 11 · 9 Rajamangala University"
@@ -79,8 +79,11 @@ export default async function HomePage() {
             <p className="text-label font-semibold tracking-[0.08em] text-accent-text" lang="en">
               {event.eyebrow}
             </p>
+            {/* Same text as event.title, set on the three lines the organisers want. */}
             <h1 id="hero-title" className="text-[clamp(1.75rem,1.2rem+2.2vw,2.75rem)] leading-[1.3] font-bold text-balance">
-              {event.title}
+              <span className="block">การประชุมเครือข่าย</span>
+              <span className="block">สำนักวิทยบริการและเทคโนโลยีสารสนเทศ</span>{" "}
+              <span className="block">9 มทร. ครั้งที่ 11</span>
             </h1>
             <p className="max-w-[38rem] text-body-lg text-text">{event.tagline}</p>
             <div className="flex flex-wrap justify-center gap-3">
