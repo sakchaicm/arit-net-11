@@ -7,6 +7,7 @@ export const siteOrigin = new URL(
   process.env.SITE_URL || (vercelProductionHost ? `https://${vercelProductionHost}` : "https://aritnet11.rmutl.ac.th"),
 ).origin;
 export const lanternImage = "/images/lanna-lantern.webp";
+export const ogImage = { url: "/brand/og-image.png", width: 1200, height: 630, alt: "ARIT NET 11 — 9 Rajamangala University" } as const;
 
 export const publicRoutes = {
   home: { path: "/", label: "หน้าแรก" },
@@ -47,7 +48,7 @@ export function publicMetadata(route: PublicRoute, description: string): Metadat
       type: "website",
       siteName,
       locale: "th_TH",
-      images: [{ url: lanternImage, width: 1536, height: 1024, alt: "ภาพประกอบโคมล้านนา" }],
+      images: [ogImage],
     },
     twitter: { card: "summary_large_image" },
   };
