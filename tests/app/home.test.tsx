@@ -20,6 +20,17 @@ describe("/ (Home)", () => {
     expect(document.querySelectorAll(".bg-accent")).toHaveLength(1);
   });
 
+  it("dresses the hero in the brand lockup over the lantern background", async () => {
+    render(await HomePage());
+    const hero = screen.getByRole("heading", { level: 1 }).closest("section")!;
+    const logo = within(hero).getByRole("img", { name: "ARIT NET 11 · 9 Rajamangala University" });
+    expect(logo.getAttribute("src")).toContain("/brand/logo-lockup-on-dark.svg");
+    const background = hero.querySelector('img[src*="hero-bg"]')!;
+    expect(background).not.toBeNull();
+    expect(background).toHaveAttribute("alt", "");
+    expect(background).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("shows about stats, the four participant cards, and the CTA band in order", async () => {
     render(await HomePage());
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);

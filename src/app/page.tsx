@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ClipboardList, Clock, FileText, House, MapPin, Store, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -48,17 +49,37 @@ export default async function HomePage() {
 
   return (
     <SiteShell currentPath={publicRoutes.home.path} event={event}>
-      <section aria-labelledby="hero-title" className="theme-dark py-24">
-        <div className="mx-auto flex max-w-[72rem] flex-wrap items-center gap-12 px-6">
-          <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-6">
+      <section aria-labelledby="hero-title" className="theme-dark relative isolate overflow-hidden">
+        <Image
+          src="/brand/hero-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          fill
+          preload
+          sizes="100vw"
+          className="-z-20 object-cover object-top"
+        />
+        {/* Keeps the copy readable where the lanterns sit behind it on narrow screens. */}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-bg/70 lg:bg-transparent" />
+        <div className="mx-auto flex max-w-[72rem] flex-col items-center gap-12 px-6 pt-20 pb-16 sm:pt-24">
+          <div className="flex max-w-[46rem] flex-col items-center gap-6 text-center">
+            <Image
+              src="/brand/logo-lockup-on-dark.svg"
+              alt="ARIT NET 11 · 9 Rajamangala University"
+              width={320}
+              height={207}
+              unoptimized
+              preload
+              className="h-auto w-[min(18rem,72vw)]"
+            />
             <p className="text-label font-semibold tracking-[0.08em] text-accent-text" lang="en">
               {event.eyebrow}
             </p>
-            <h1 id="hero-title" className="text-[clamp(2rem,1.3rem+2.6vw,3.25rem)] leading-[1.25] font-bold">
+            <h1 id="hero-title" className="text-[clamp(1.75rem,1.2rem+2.2vw,2.75rem)] leading-[1.3] font-bold text-balance">
               {event.title}
             </h1>
             <p className="max-w-[38rem] text-body-lg text-text">{event.tagline}</p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap justify-center gap-3">
               <Button asChild variant="accent" size="lg">
                 <Link href={publicRoutes.registration.path}>ลงทะเบียน</Link>
               </Button>
@@ -70,19 +91,21 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="min-w-0 flex-[1_1_20rem] rounded-lg border border-border bg-surface px-6 pt-2 pb-6">
-            <dl>
+          <div className="w-full max-w-[60rem] rounded-lg border border-border bg-surface/90 px-6 py-5 backdrop-blur-sm">
+            <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
               {facts.map(({ icon: Icon, label, value }) => (
-                <div key={label} className="flex items-start gap-3 border-b border-border py-4">
+                <div key={label} className="flex items-start gap-3">
                   <Icon size={20} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0 text-accent" />
-                  <div className="flex flex-col">
+                  <div className="flex min-w-0 flex-col">
                     <dt className="text-label text-text-muted">{label}</dt>
                     <dd className="text-h5 font-semibold text-text-heading">{value}</dd>
                   </div>
                 </div>
               ))}
             </dl>
-            <p className="mt-4 text-body-sm text-text-muted">ช่วงเปิดลงทะเบียน: {event.registrationWindow ?? pendingText}</p>
+            <p className="mt-4 border-t border-border pt-4 text-body-sm text-text-muted">
+              ช่วงเปิดลงทะเบียน: {event.registrationWindow ?? pendingText}
+            </p>
           </div>
         </div>
       </section>
