@@ -328,7 +328,7 @@ export function RegistrationWizard({ preview, notice, registrationWindow }: Regi
               ) : null}
 
               {shownErrors.length > 0 ? (
-                <div id="registration-errors" role="alert" tabIndex={-1} className="rounded-md border-l-4 border-danger bg-danger-subtle p-4 text-body-sm text-danger-on-subtle">
+                <div id="registration-errors" role="alert" tabIndex={-1} className="rounded-md border border-danger bg-danger-subtle p-4 text-body-sm text-danger-on-subtle">
                   <p className="font-semibold">กรุณาตรวจสอบข้อมูล {shownErrors.length} รายการ</p>
                   <ul className="mt-1 list-disc pl-5">
                     {shownErrors.map(([path, error]) => (
