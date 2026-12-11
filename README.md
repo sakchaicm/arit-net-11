@@ -27,7 +27,9 @@ npm run dev
 
 หน้า Home แสดงข้อมูลเบื้องต้นของงาน พร้อมสถานะรอประกาศสำหรับวันงาน สถานที่ และกำหนดการ หน้า `/registration` รองรับรายบุคคลและหลายคนในรายการเดียว มีขั้นรับทราบความเป็นส่วนตัวและตรวจทานก่อนส่ง [SRS ใน Notion](https://app.notion.com/p/41605edba4f881958f66fe6915ed0b4b)
 
-ทดลองที่ `/registration?preview=1` ด้วยข้อมูลสมมติ โหมดนี้ทำงานในเบราว์เซอร์และจะล้างข้อมูลเมื่อจบการทดลอง สำหรับการรับข้อมูลจริง ให้ใช้คำสั่ง SQL ใน [`db/migrations/001_registration.sql`](db/migrations/001_registration.sql) กับฐานข้อมูล MySQL 8 ที่เตรียมไว้ แล้วกำหนด `DATABASE_URL`, `REGISTRATION_NOTICE_URL` (HTTPS) และ `REGISTRATION_NOTICE_VERSION` ตาม `.env.example` เมื่อพร้อมจึงตั้ง `REGISTRATION_OPEN=true`
+คัดลอก [`.env.example`](.env.example) เป็น `.env` ที่ root ของโครงการเพื่อเก็บค่าของเครื่อง Git จะข้าม `.env` ตามการตั้งค่าใน `.gitignore`
+
+ทดลองที่ `/registration?preview=1` ด้วยข้อมูลสมมติ โหมดนี้ทำงานในเบราว์เซอร์และจะล้างข้อมูลเมื่อจบการทดลอง สำหรับการรับข้อมูลจริง ให้ใช้คำสั่ง SQL ใน [`db/migrations/001_registration.sql`](db/migrations/001_registration.sql) กับฐานข้อมูล MySQL 8 ที่เตรียมไว้ แล้วกรอก `DATABASE_URL`, `REGISTRATION_NOTICE_URL` (HTTPS) และ `REGISTRATION_NOTICE_VERSION` ใน `.env` เมื่อพร้อมจึงตั้ง `REGISTRATION_OPEN=true`
 
 การส่งจริงบันทึกรายการและผู้เข้าร่วมในธุรกรรมเดียว คืนเลขอ้างอิงและสถานะรอการยืนยัน ความต้องการส่งอีเมลยืนยันและออกบัตร QR อยู่ในงานถัดไป
 
