@@ -127,7 +127,9 @@ PublicHeader, LogoSlot, MotifSlot, Button, Tabs, Card, Badge, Alert, EmptyState,
 PublicHeader, Stepper, FormField, Input, Select, Radio, Checkbox, Button, Alert, Card (สรุปในขั้นตรวจทาน)
 
 ### หมายเหตุ implement
-Preview แสดงเฉพาะ UI และ state **ไม่มีการลงทะเบียนจริง** การส่งฟอร์มใน preview สลับ state ด้วยข้อมูลจำลองเท่านั้น
+`/registration` รองรับการลงทะเบียนรายบุคคลและหลายคนในรายการเดียวตาม ARIT11-FR-003 ถึง FR-006 การรับทราบประกาศและความยินยอมตาม FR-011 และการใช้รหัสคำขอป้องกันการส่งซ้ำตาม FR-023 [SRS ใน Notion](https://app.notion.com/p/41605edba4f881958f66fe6915ed0b4b)
+
+โหมด `/registration?preview=1` ให้ทดลองตรวจทานด้วยข้อมูลสมมติในเบราว์เซอร์ เมื่อเปิดรับจริง ระบบส่งคืนเลขอ้างอิงและบันทึกสถานะ `SUBMITTED` ส่วนขั้นยืนยันอีเมลและการออกบัตร QR ตาม SRS ยังอยู่ในแผนพัฒนา
 
 ---
 

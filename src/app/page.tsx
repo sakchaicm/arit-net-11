@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { PublicShell } from "@/components/public-shell";
 import { eventTitle, lanternImage, publicMetadata, publicRoutes } from "@/config/public-site";
+import { getRegistrationSettings } from "@/modules/registration/settings";
 
 export const metadata = publicMetadata(
   publicRoutes.home,
@@ -138,7 +139,7 @@ export default function Home() {
               <p className="mt-2 text-body-sm text-text">ติดตามวันเปิดรับและขั้นตอนการเข้าร่วมได้ที่ <a href={publicRoutes.registration.path} className="rounded-sm text-text-link underline underline-offset-4">หน้าลงทะเบียน</a></p>
             </div>
           </div>
-          <p className="event-status">ยังไม่เปิดลงทะเบียน</p>
+          <p className="event-status">{getRegistrationSettings() ? "เปิดรับลงทะเบียน" : "ยังไม่เปิดลงทะเบียน"}</p>
         </div>
       </section>
     </PublicShell>
