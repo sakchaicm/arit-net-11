@@ -4,18 +4,27 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { mainNavigation, publicRoutes } from "@/config/public-site";
 import { cn } from "@/lib/cn";
 
 const menuId = "site-menu";
 
+interface NavLink {
+  readonly path: string;
+  readonly label: string;
+}
+
+interface SiteNavProps {
+  currentPath: string;
+  links: readonly NavLink[];
+  login: NavLink;
+  registration: NavLink;
+}
+
 /** Main navigation with the mobile menu toggle (below `lg`). */
-export function SiteNav({ currentPath }: { currentPath: string }) {
+export function SiteNav({ currentPath, links, login, registration }: SiteNavProps) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
-  const login = publicRoutes.login;
-  const registration = publicRoutes.registration;
 
   function close() {
     setOpen(false);
@@ -54,7 +63,7 @@ export function SiteNav({ currentPath }: { currentPath: string }) {
           "lg:static lg:z-auto lg:flex lg:flex-row lg:flex-wrap lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none",
         )}
       >
-        {mainNavigation.map(({ path, label }) => (
+        {links.map(({ path, label }) => (
           <Link
             key={path}
             href={path}

@@ -28,7 +28,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="th">
-      <body>{children}</body>
+      {/* ColorZilla can add cz-shortcut-listen to the body before local hydration. */}
+      <body suppressHydrationWarning={process.env.NODE_ENV === "development"}>{children}</body>
     </html>
   );
 }

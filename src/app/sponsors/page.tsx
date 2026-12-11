@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Mail, MapPin, QrCode, Trophy } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
@@ -22,8 +23,6 @@ const placeholderLogoCount = 12;
 
 export default async function SponsorsPage() {
   const [event, tiers] = await Promise.all([getEventSummary(), getSponsorsByTier()]);
-  const { contact } = event;
-  const contactHref = contact.email ? `mailto:${contact.email}` : "#contact";
 
   return (
     <SiteShell currentPath={route.path} event={event}>
@@ -99,16 +98,16 @@ export default async function SponsorsPage() {
                 สนใจร่วมสนับสนุนงาน
               </h2>
               <p className="text-body-lg text-text">
-                ติดต่อผู้จัดงานที่ {contact.email ?? "[อีเมล]"} หรือ {contact.phone ?? "[โทรศัพท์]"}
+                ดูช่องทางสอบถามสิทธิประโยชน์และการจัดบูธ
               </p>
             </div>
-            <a
-              href={contactHref}
+            <Link
+              href={publicRoutes.contact.path}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-primary bg-surface px-6 text-body font-semibold text-text-link transition-colors hover:bg-navy-50"
             >
               <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
               <span>ติดต่อผู้จัดงาน</span>
-            </a>
+            </Link>
           </div>
         </div>
       </section>

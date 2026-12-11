@@ -16,6 +16,9 @@ export const publicRoutes = {
   speakers: { path: "/speakers", label: "วิทยากร" },
   venue: { path: "/venue", label: "สถานที่" },
   sponsors: { path: "/sponsors", label: "ผู้สนับสนุน" },
+  contact: { path: "/contact", label: "ติดต่อ" },
+  documents: { path: "/documents", label: "หนังสือเชิญ" },
+  participants: { path: "/participants", label: "รายชื่อและสถานะผู้เข้าร่วม" },
   privacy: { path: "/privacy", label: "นโยบายความเป็นส่วนตัว" },
   registration: { path: "/registration", label: "ลงทะเบียน" },
   login: { path: "/login", label: "เข้าสู่ระบบ" },
@@ -28,6 +31,7 @@ export const mainNavigation = [
   publicRoutes.speakers,
   publicRoutes.venue,
   publicRoutes.sponsors,
+  publicRoutes.contact,
 ] as const;
 
 export type PublicRoute = (typeof publicRoutes)[keyof typeof publicRoutes];

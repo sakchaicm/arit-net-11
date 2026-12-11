@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "docs/architecture/arit-net-11-system-architecture.html"
+        ],
+        "createdAt": "2026-12-11T06:48:29.450Z",
+        "reason": "Agent: actual architecture drawing canvas. The engineering grid provides visual alignment for diagram nodes and orthogonal connectors."
+      }
+    ]
+  }
+}

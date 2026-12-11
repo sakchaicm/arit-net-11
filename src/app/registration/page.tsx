@@ -23,7 +23,7 @@ export default async function RegistrationPage({ searchParams }: { searchParams:
   return (
     <SiteShell currentPath={route.path} event={event}>
       {open || preview ? (
-        <RegistrationWizard preview={!open} notice={notice} registrationWindow={event.registrationWindow} />
+        <RegistrationWizard preview={preview} notice={notice} registrationWindow={event.registrationWindow} />
       ) : (
         <>
           <PageHero crumb={route.label} title="ลงทะเบียนเข้าร่วมงาน" lead="ยังไม่เปิดรับลงทะเบียน ติดตามประกาศช่วงเปิดลงทะเบียนได้ที่หน้านี้" />

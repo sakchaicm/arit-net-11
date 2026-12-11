@@ -66,6 +66,14 @@ describe("/registration page", () => {
     expect(screen.getByRole("note")).toHaveTextContent("โหมดทดลอง");
     expect(screen.getByText("ขั้นที่ 1 จาก 3 · กรอกข้อมูลผู้เข้าร่วม ช่องที่ระบุว่าจำเป็นต้องกรอกให้ครบ")).toBeInTheDocument();
   });
+
+  it("keeps an explicit preview in demo mode even if live registration is enabled", async () => {
+    vi.stubEnv("REGISTRATION_OPEN", "true");
+    vi.stubEnv("DATABASE_URL", "mysql://example.invalid/test");
+    render(await RegistrationPage({ searchParams: Promise.resolve({ preview: "1" }) }));
+    expect(screen.getByRole("note")).toHaveTextContent("โหมดทดลอง");
+    expect(submitRegistration).not.toHaveBeenCalled();
+  });
 });
 
 describe("RegistrationWizard", () => {

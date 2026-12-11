@@ -23,7 +23,10 @@ describe("/ (Home)", () => {
   it("shows about stats, the four participant cards, and the CTA band in order", async () => {
     render(await HomePage());
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings.slice(0, 3)).toEqual(["เกี่ยวกับงาน", "ข้อมูลสำหรับผู้เข้าร่วม", "ลงทะเบียนเข้าร่วมงาน"]);
+    expect(headings.slice(0, 4)).toEqual(["ข่าวประชาสัมพันธ์", "เกี่ยวกับงาน", "ข้อมูลสำหรับผู้เข้าร่วม", "ลงทะเบียนเข้าร่วมงาน"]);
+    const announcements = screen.getByRole("region", { name: "ข่าวประชาสัมพันธ์" });
+    expect(within(announcements).getByRole("link", { name: "ดูหนังสือเชิญ" })).toHaveAttribute("href", "/documents");
+    expect(within(announcements).getByRole("link", { name: "ทดลองกรอกแบบฟอร์ม" })).toHaveAttribute("href", "/registration?preview=1");
     expect(screen.getByText("มหาวิทยาลัยในเครือข่าย").nextSibling).toHaveTextContent("9");
     expect(screen.getByText("ครั้งที่").nextSibling).toHaveTextContent("11");
     expect(screen.getByRole("link", { name: "อ่านเกี่ยวกับงาน" })).toHaveAttribute("href", "/about");

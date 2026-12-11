@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CtaBand } from "@/components/site/CtaBand";
 import { PageHero } from "@/components/site/PageHero";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -51,6 +52,9 @@ export default async function AboutPage() {
               เครือข่าย 9 มหาวิทยาลัย
             </h2>
             <p className="text-body-lg text-text">เรียงตามตัวอักษร ลำดับทางการรอผู้จัดงานกำหนด</p>
+            <Link href={publicRoutes.documents.path} className="inline-flex min-h-11 items-center self-start font-semibold text-text-link underline underline-offset-4">
+              ดูหนังสือเชิญแยกตามมหาวิทยาลัย
+            </Link>
           </div>
           <ul className="flex flex-wrap gap-3">
             {universities.map((university) => (

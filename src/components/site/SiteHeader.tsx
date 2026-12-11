@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LogoPlaceholder } from "@/components/LogoPlaceholder";
 import { SiteNav } from "@/components/site/SiteNav";
-import { publicRoutes } from "@/config/public-site";
+import { mainNavigation, publicRoutes } from "@/config/public-site";
 
 export function SiteHeader({ currentPath }: { currentPath: string }) {
   return (
@@ -10,7 +10,12 @@ export function SiteHeader({ currentPath }: { currentPath: string }) {
         <Link href={publicRoutes.home.path} className="inline-flex items-center">
           <LogoPlaceholder variant="on-light" height={48} className="h-10 w-auto sm:h-12" />
         </Link>
-        <SiteNav currentPath={currentPath} />
+        <SiteNav
+          currentPath={currentPath}
+          links={mainNavigation}
+          login={publicRoutes.login}
+          registration={publicRoutes.registration}
+        />
       </div>
     </header>
   );

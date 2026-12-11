@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { publicRoutes, siteOrigin } from "@/config/public-site";
 
-/** /login is noindex, so it is left out of the sitemap. */
-const excluded = new Set<string>([publicRoutes.login.path]);
+const excluded = new Set<string>([publicRoutes.login.path, publicRoutes.participants.path]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return Object.values(publicRoutes)

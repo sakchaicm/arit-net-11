@@ -20,8 +20,8 @@ describe("/sponsors", () => {
       "ลุ้นรางวัล",
     ]);
     expect(screen.getByRole("heading", { name: "สนใจร่วมสนับสนุนงาน" })).toBeInTheDocument();
-    expect(screen.getByText("ติดต่อผู้จัดงานที่ [อีเมล] หรือ [โทรศัพท์]")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "ติดต่อผู้จัดงาน" })).toHaveAttribute("href", "#contact");
+    expect(screen.getByText("ดูช่องทางสอบถามสิทธิประโยชน์และการจัดบูธ")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "ติดต่อผู้จัดงาน" })).toHaveAttribute("href", "/contact");
     expect(screen.queryByRole("heading", { name: "ลงทะเบียนเข้าร่วมงาน" })).not.toBeInTheDocument();
   });
 

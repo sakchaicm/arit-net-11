@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock, House, MapPin, Store, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, ClipboardList, Clock, FileText, House, MapPin, Store, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { CtaBand } from "@/components/site/CtaBand";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -20,6 +20,23 @@ const participantLinks: { icon: LucideIcon; title: string; description: string; 
 ];
 
 const arrowLink = "inline-flex min-h-11 items-center gap-2 text-body font-semibold text-text-link underline underline-offset-4 hover:text-primary-hover";
+
+const announcements = [
+  {
+    icon: ClipboardList,
+    title: "ทดลองขั้นตอนลงทะเบียน",
+    description: "ลองกรอกข้อมูลรายบุคคลหรือแบบกลุ่มและตรวจทานก่อนส่งด้วยข้อมูลสมมติ",
+    href: `${publicRoutes.registration.path}?preview=1`,
+    cta: "ทดลองกรอกแบบฟอร์ม",
+  },
+  {
+    icon: FileText,
+    title: "หนังสือเชิญเข้าร่วมงาน",
+    description: "ตรวจสอบการเผยแพร่หนังสือเชิญของแต่ละมหาวิทยาลัยในเครือข่าย",
+    href: publicRoutes.documents.path,
+    cta: "ดูหนังสือเชิญ",
+  },
+];
 
 export default async function HomePage() {
   const event = await getEventSummary();
@@ -66,6 +83,25 @@ export default async function HomePage() {
               ))}
             </dl>
             <p className="mt-4 text-body-sm text-text-muted">ช่วงเปิดลงทะเบียน: {event.registrationWindow ?? pendingText}</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="announcements-title" className="bg-bg py-16 sm:py-20">
+        <div className="mx-auto flex max-w-[72rem] flex-col gap-6 px-6">
+          <h2 id="announcements-title" className="text-h2 font-semibold">ข่าวประชาสัมพันธ์</h2>
+          <div className="grid gap-6 sm:grid-cols-2">
+            {announcements.map(({ icon: Icon, title, description, href, cta }) => (
+              <article key={href} className="flex min-w-0 flex-col items-start gap-2 rounded-lg border border-border bg-surface p-6">
+                <Icon size={24} aria-hidden="true" className="text-primary" />
+                <h3 className="text-h4 font-semibold">{title}</h3>
+                <p className="flex-1 text-body text-text">{description}</p>
+                <Link href={href} className={arrowLink}>
+                  {cta}
+                  <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>

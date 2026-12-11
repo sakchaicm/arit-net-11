@@ -9,6 +9,27 @@ interface ExistingRegistration extends RowDataPacket {
   request_hash: Buffer;
 }
 
+interface RegistrationStatusRow extends RowDataPacket {
+  status: "SUBMITTED" | "CONFIRMED" | "CANCELLED";
+  total: number | string;
+  confirmed: number | string;
+}
+
+export async function readRegistrationStatus(databaseUrl: string, reference: string, coordinatorEmail: string) {
+  pool ??= createPool(databaseUrl);
+  const [[row]] = await pool.execute<RegistrationStatusRow[]>(
+    `SELECT r.status, COUNT(p.id) AS total,
+            COUNT(CASE WHEN p.status = 'CONFIRMED' THEN 1 END) AS confirmed
+     FROM registrations r
+     LEFT JOIN registration_participants p ON p.registration_id = r.id
+     WHERE r.public_id = ? AND CAST(r.coordinator_email AS BINARY) = CAST(? AS BINARY)
+     GROUP BY r.id, r.status`,
+    [reference, coordinatorEmail],
+  );
+
+  return row ? { status: row.status, total: Number(row.total), confirmed: Number(row.confirmed) } : null;
+}
+
 function isDuplicateKey(error: unknown) {
   return typeof error === "object" && error !== null && "code" in error && error.code === "ER_DUP_ENTRY";
 }

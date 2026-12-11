@@ -22,6 +22,9 @@ export function RegistrationSidebar({ registrationWindow }: { registrationWindow
           เข้าสู่ระบบเพื่อดูบัตร
         </Link>
       </p>
+      <Link href={publicRoutes.participants.path} className="inline-flex min-h-11 items-center self-start text-body-sm font-semibold text-text-link underline underline-offset-4">
+        ตรวจสอบสถานะการลงทะเบียน
+      </Link>
     </aside>
   );
 }

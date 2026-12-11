@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { CtaBand } from "@/components/site/CtaBand";
 import { PageHero } from "@/components/site/PageHero";
+import { SiteNav } from "@/components/site/SiteNav";
 import { SiteShell } from "@/components/site/SiteShell";
 import { getEventSummary } from "@/content/site";
 
@@ -27,12 +28,13 @@ describe("SiteHeader", () => {
     const labels = within(nav)
       .getAllByRole("link")
       .map((link) => [link.textContent, link.getAttribute("href")]);
-    expect(labels.slice(0, 5)).toEqual([
+    expect(labels.slice(0, 6)).toEqual([
       ["เกี่ยวกับงาน", "/about"],
       ["กำหนดการ", "/schedule"],
       ["วิทยากร", "/speakers"],
       ["สถานที่", "/venue"],
       ["ผู้สนับสนุน", "/sponsors"],
+      ["ติดต่อ", "/contact"],
     ]);
     expect(within(banner).getAllByRole("link", { name: "เข้าสู่ระบบ" })[0]).toHaveAttribute("href", "/login");
     expect(within(banner).getByRole("link", { name: "ลงทะเบียน" })).toHaveAttribute("href", "/registration");
@@ -62,6 +64,26 @@ describe("SiteHeader", () => {
 });
 
 describe("SiteNav mobile menu", () => {
+  it("uses the same supplied links and current page when opening the menu", async () => {
+    const user = userEvent.setup();
+    render(
+      <SiteNav
+        currentPath="/contact"
+        links={[{ path: "/contact", label: "ติดต่อผู้จัดงาน" }]}
+        login={{ path: "/login", label: "เข้าสู่ระบบ" }}
+        registration={{ path: "/registration", label: "ลงทะเบียน" }}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "เปิดเมนู" }));
+    const menu = screen.getByRole("navigation", { name: "เมนูหลัก" });
+    const [contact, login] = within(menu).getAllByRole("link");
+    expect(contact).toHaveTextContent("ติดต่อผู้จัดงาน");
+    expect(contact).toHaveAttribute("href", "/contact");
+    expect(contact).toHaveAttribute("aria-current", "page");
+    expect(login).toHaveAttribute("href", "/login");
+  });
+
   it("closes on Escape while focus is on the toggle", async () => {
     const user = userEvent.setup();
     await renderShell();
@@ -97,7 +119,8 @@ describe("SiteFooter", () => {
     expect(within(footer).getByText(/สำนักวิทยบริการและเทคโนโลยีสารสนเทศ/)).toBeInTheDocument();
     expect(within(footer).getByRole("heading", { name: "เมนู" })).toBeInTheDocument();
     expect(within(footer).getByRole("heading", { name: "ติดต่อผู้จัดงาน" })).toBeInTheDocument();
-    expect(within(footer).getByText(/\[อีเมล\]/)).toBeInTheDocument();
+    expect(within(footer).queryByRole("link", { name: "ติดต่อ", exact: true })).not.toBeInTheDocument();
+    expect(within(footer).getByRole("link", { name: "ช่องทางติดต่อผู้จัดงาน" })).toHaveAttribute("href", "/contact");
     expect(within(footer).getByRole("link", { name: "นโยบายความเป็นส่วนตัว" })).toHaveAttribute("href", "/privacy");
     expect(within(footer).getByText("ARIT NET 11 · มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา")).toBeInTheDocument();
   });

@@ -122,6 +122,22 @@ export interface PrivacyNotice {
 const host = "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา";
 const organizerUnit = "สำนักวิทยบริการและเทคโนโลยีสารสนเทศ";
 
+export const organizerOffice = {
+  address: "128 ถนนห้วยแก้ว ต.ช้างเผือก อ.เมือง จ.เชียงใหม่ 50300",
+  email: "arit@rmutl.ac.th",
+  phone: "053 921 444",
+  extensions: "1566, 1586",
+  sourceUrl: "https://arit.rmutl.ac.th/page/contact",
+};
+
+interface InvitationDocument {
+  url: string;
+  reference?: string;
+}
+
+// Add files issued by the organizer, keyed by the existing university codes.
+const invitationDocuments: Partial<Record<University["code"], InvitationDocument>> = {};
+
 const eventSummary: EventSummary = {
   title: eventTitle,
   shortName: "ARIT NET 11",
@@ -239,6 +255,14 @@ export async function getUniversities(): Promise<University[]> {
       name: `${universityPrefix}${name}`,
       isHost: code === hostUniversityCode,
     }));
+}
+
+export async function getInvitationDocuments() {
+  const universities = await getUniversities();
+  return universities.map((university) => ({
+    ...university,
+    document: invitationDocuments[university.code],
+  }));
 }
 
 export async function getSchedule(): Promise<Schedule> {

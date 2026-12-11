@@ -56,7 +56,7 @@ npm run dev
 Design System ได้แรงบันดาลใจจากโคมล้านนา ใช้ Navy และ Royal Blue เป็นสีหลัก ใช้ Cyan และ Gold เป็นสีเน้น และใช้ `#353940` สำหรับข้อความ ค่าสีและไฟล์โลโก้รอการยืนยันจากเจ้าของแบรนด์ก่อนใช้ผลิตสื่อจริง ภาพโคมในหน้า Home เป็นภาพประกอบที่สร้างด้วย AI
 
 - [เอกสารอ้างอิง ARIT NET 11 Master Plan](docs/references/ARIT-NET-11-MASTER-PLAN.md)
-- [แบบออกแบบฐานข้อมูลทุกโมดูล](docs/architecture/ARIT-NET-11-DATABASE-DESIGN.md) และ [คำศัพท์ของระบบ](GLOSSARY.md)
+- [แบบออกแบบฐานข้อมูลทุกโมดูล](docs/architecture/ARIT-NET-11-DATABASE-DESIGN.md), [พจนานุกรมข้อมูลและกรณีตรวจรับ](docs/architecture/ARIT-NET-11-DATABASE-DICTIONARY.md) และ [คำศัพท์ของระบบ](GLOSSARY.md)
 - [การวิเคราะห์แบรนด์](docs/design-system/BRAND-ANALYSIS.md) และ [ทะเบียนไฟล์อ้างอิง](docs/design-system/BRAND-ASSET-REGISTER.md)
 - [ชุดสี](docs/design-system/COLOR-TOKENS.md), [ตัวอักษร](docs/design-system/TYPOGRAPHY.md) และ [บันทึกการตัดสินใจด้านการออกแบบ](docs/design-system/DESIGN-DECISION-LOG.md)
 - [CSS tokens](src/styles/tokens.css), [ค่าแบรนด์](src/config/brand.ts) และ [ค่าฟอนต์](src/config/fonts.ts)
