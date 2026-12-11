@@ -15,9 +15,13 @@ export interface TabsProps {
   value?: string;
   defaultValue?: string;
   onChange?: (id: string) => void;
+  /** underline: gold underline on a rule. pill: filled navy chip (schedule day picker). */
+  variant?: "underline" | "pill";
+  /** Returns the id of the tabpanel each tab controls. */
+  panelId?: (id: string) => string;
 }
 
-export function Tabs({ label, items, value, defaultValue, onChange }: TabsProps) {
+export function Tabs({ label, items, value, defaultValue, onChange, variant = "underline", panelId }: TabsProps) {
   const [inner, setInner] = useState(defaultValue ?? items[0]?.id);
   const selected = value ?? inner;
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -44,7 +48,7 @@ export function Tabs({ label, items, value, defaultValue, onChange }: TabsProps)
     <div
       role="tablist"
       aria-label={label}
-      className="flex gap-1 overflow-x-auto border-b border-border"
+      className={variant === "pill" ? "flex flex-wrap gap-2" : "flex gap-1 overflow-x-auto border-b border-border"}
     >
       {items.map((item, i) => {
         const active = item.id === selected;
@@ -58,14 +62,24 @@ export function Tabs({ label, items, value, defaultValue, onChange }: TabsProps)
             role="tab"
             id={`tab-${item.id}`}
             aria-selected={active}
+            aria-controls={panelId?.(item.id)}
             tabIndex={active ? 0 : -1}
             onClick={() => select(item.id)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              "-mb-px min-h-11 whitespace-nowrap border-b-2 px-4 text-label font-semibold",
-              active
-                ? "border-gold-400 text-text-heading"
-                : "border-transparent text-text-muted hover:text-text-heading",
+              variant === "pill"
+                ? cn(
+                    "min-h-11 whitespace-nowrap rounded-md border px-5 text-label font-semibold",
+                    active
+                      ? "border-primary bg-primary text-on-primary"
+                      : "border-border-control bg-surface text-text-link hover:bg-surface-sunken",
+                  )
+                : cn(
+                    "-mb-px min-h-11 whitespace-nowrap border-b-2 px-4 text-label font-semibold",
+                    active
+                      ? "border-gold-400 text-text-heading"
+                      : "border-transparent text-text-muted hover:text-text-heading",
+                  ),
             )}
           >
             {item.label}

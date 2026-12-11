@@ -59,31 +59,51 @@ export type BrandColor = keyof typeof brandColors;
 export type SemanticTone = keyof typeof semanticColors;
 
 /**
- * Logo assets. Paths are placeholders: no approved master files exist yet.
+ * Logo assets. Files in /public/brand are PROPOSED vectors (see public/brand/README.md).
  * Do not redraw, trace, or recolour the logo. See BRAND-ASSET-REGISTER.md.
  */
+export type LogoLayout = "horizontal" | "lockup";
+
 export interface LogoAsset {
   readonly id: string;
+  readonly layout: LogoLayout;
   readonly background: "light" | "dark";
-  /** Path under /public once an approved file is supplied; null until then. */
+  /** Path under /public; null renders a labelled placeholder. */
   readonly src: string | null;
+  /** Intrinsic width / height of the artwork. */
+  readonly ratio: number;
   readonly status: ApprovalStatus | "reference-only";
   readonly alt: string;
 }
 
+const logoAlt = "ARIT NET 11 — 9 Rajamangala University";
+
 export const logoAssets: readonly LogoAsset[] = [
   {
     id: "lockup-horizontal-on-light",
+    layout: "horizontal",
     background: "light",
-    src: null,
-    status: "reference-only",
-    alt: "ARIT NET 11 — 9 Rajamangala University",
+    src: "/brand/logo-horizontal-on-light.svg",
+    ratio: 1857 / 475,
+    status: "proposed",
+    alt: logoAlt,
   },
   {
     id: "lockup-horizontal-on-dark",
+    layout: "horizontal",
     background: "dark",
-    src: null,
-    status: "reference-only",
-    alt: "ARIT NET 11 — 9 Rajamangala University",
+    src: "/brand/logo-horizontal-on-dark.svg",
+    ratio: 1857 / 475,
+    status: "proposed",
+    alt: logoAlt,
+  },
+  {
+    id: "lockup-stacked-on-dark",
+    layout: "lockup",
+    background: "dark",
+    src: "/brand/logo-lockup-on-dark.svg",
+    ratio: 1596 / 1034,
+    status: "proposed",
+    alt: logoAlt,
   },
 ] as const;

@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 export type AlertTone = "info" | "success" | "warning" | "danger";
 
 const tones: Record<AlertTone, string> = {
-  info: "border-navy-200 bg-info-subtle text-navy-900",
+  info: "border-primary bg-info-subtle text-navy-600",
   success: "border-success bg-success-subtle text-success-on-subtle",
   warning: "border-warning bg-warning-subtle text-warning-on-subtle",
   danger: "border-danger bg-danger-subtle text-danger-on-subtle",
@@ -46,7 +46,7 @@ export function Alert({ tone = "info", title, className, children, ...rest }: Al
   return (
     <div
       role={tone === "danger" || tone === "warning" ? "alert" : "status"}
-      className={cn("flex gap-3 rounded-md border p-4 text-body-sm", tones[tone], className)}
+      className={cn("flex gap-3 rounded-md border-l-4 p-4 text-body font-medium", tones[tone], className)}
       {...rest}
     >
       <svg
@@ -59,7 +59,7 @@ export function Alert({ tone = "info", title, className, children, ...rest }: Al
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="mt-0.5 shrink-0"
+        className="mt-1 shrink-0"
       >
         {iconPaths[tone]}
       </svg>
