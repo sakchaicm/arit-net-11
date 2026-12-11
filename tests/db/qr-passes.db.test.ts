@@ -2,7 +2,7 @@
 import { createPool, type Pool, type RowDataPacket } from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrationConnectionOptions } from "@/modules/db/migrations";
-import { findByPassCode, issueQrPass, resolveQrToken } from "@/modules/qr/repository";
+import { findByPassCode, issueQrPass, ParticipantNotInEventError, resolveQrToken } from "@/modules/qr/repository";
 import { generateQrToken } from "@/modules/qr/token";
 import { hasTestDb, resetTestDb, safeTestDatabaseUrl } from "../helpers/db";
 
@@ -85,6 +85,18 @@ describe.skipIf(!hasTestDb)("QR passes on MySQL (test database)", () => {
     await db.query("UPDATE qr_passes SET revoked_at = NULL WHERE id = ?", [first.qrPassId]);
     expect(await resolveQrToken(db, eventId, first.token)).toEqual({ ok: false, reason: "not_current" });
     expect(second.qrPassId).not.toBe(first.qrPassId);
+  });
+
+  it("rejects issuing for a participant of another event and writes nothing", async () => {
+    const participantId = await newParticipant();
+    await expect(issueQrPass(db, { eventId: otherEventId, participantId })).rejects.toBeInstanceOf(
+      ParticipantNotInEventError,
+    );
+    await expect(issueQrPass(db, { eventId, participantId: "999999999" })).rejects.toBeInstanceOf(
+      ParticipantNotInEventError,
+    );
+    expect(await rows("SELECT id FROM qr_passes WHERE participant_id = ?", [participantId])).toHaveLength(0);
+    expect(await rows("SELECT 1 FROM current_qr_passes WHERE participant_id = ?", [participantId])).toHaveLength(0);
   });
 
   it("concurrent issues leave exactly one current, non-revoked pass", async () => {

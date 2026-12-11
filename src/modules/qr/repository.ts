@@ -16,6 +16,14 @@ export interface IssuedQrPass {
   qrPassId: string;
 }
 
+/** The participant does not exist or belongs to a different event than the one given. */
+export class ParticipantNotInEventError extends Error {
+  constructor() {
+    super("Participant not found in this event");
+    this.name = "ParticipantNotInEventError";
+  }
+}
+
 function isDuplicateKey(error: unknown) {
   return typeof error === "object" && error !== null && "code" in error && error.code === "ER_DUP_ENTRY";
 }
@@ -41,7 +49,7 @@ async function inTransaction<T>(db: QrDb, work: (connection: Connection) => Prom
 /**
  * Issues a new pass for a participant in one transaction: locks the participant row (so concurrent
  * issues serialise), revokes the pass in force, inserts the new one and repoints current_qr_passes.
- * Throws if the participant does not exist. `expiresAt` is optional (default: never expires).
+ * Throws ParticipantNotInEventError if the participant does not exist in `eventId`. `expiresAt` is optional (default: never expires).
  */
 export async function issueQrPass(
   db: QrDb,
@@ -49,10 +57,10 @@ export async function issueQrPass(
 ): Promise<IssuedQrPass> {
   return inTransaction(db, async (connection) => {
     const [participants] = await connection.query<RowDataPacket[]>(
-      "SELECT id FROM registration_participants WHERE id = ? FOR UPDATE",
-      [participantId],
+      "SELECT id FROM registration_participants WHERE id = ? AND event_id = ? FOR UPDATE",
+      [participantId, eventId],
     );
-    if (participants.length === 0) throw new Error("Participant not found");
+    if (participants.length === 0) throw new ParticipantNotInEventError();
 
     await connection.query(
       `UPDATE qr_passes SET revoked_at = UTC_TIMESTAMP(3)
