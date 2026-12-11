@@ -21,6 +21,8 @@ npm run dev
 
 เปิด [http://localhost:3000](http://localhost:3000) ใช้ `npm run lint`, `npm run typecheck` และ `npm run build` เพื่อตรวจสอบโปรเจกต์
 
+หน้าสาธารณะเรนเดอร์จากเซิร์ฟเวอร์เมื่อมีคำขอ แต่ละหน้ามี URL และ metadata ของตนเอง เช่น `/schedule`, `/venue` และ `/registration` ตั้ง `SITE_URL` เป็น origin สาธารณะก่อน `npm run build` และใช้ค่าเดียวกันตอน `npm run start` เพื่อให้ canonical, Open Graph, `/sitemap.xml` และ `/robots.txt` ใช้โดเมนเดียวกัน ค่าเริ่มต้นคือ `https://aritnet11.rmutl.ac.th` ตาม Master Plan
+
 ## สถานะและเอกสารใน repo
 
 หน้า Home แสดงข้อมูลเบื้องต้นของงาน พร้อมสถานะรอประกาศสำหรับวันงาน สถานที่ กำหนดการ และการลงทะเบียน ส่วนหน้าลงทะเบียนและ API อยู่ในแผนพัฒนา

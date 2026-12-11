@@ -60,7 +60,8 @@
     line-height: 1;
   }
 
-  .nav-link:hover {
+  .nav-link:hover,
+  .nav-link[aria-current="page"] {
     color: var(--arit-text-link);
     text-decoration: underline;
     text-underline-offset: 0.35em;
@@ -215,7 +216,7 @@
     padding: 1.5rem;
   }
 
-  .registration-status {
+  .event-status {
     flex-shrink: 0;
     border: 1px solid var(--arit-border-control);
     border-radius: var(--radius-md);

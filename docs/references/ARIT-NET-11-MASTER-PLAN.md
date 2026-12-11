@@ -56,18 +56,22 @@
 - เจ้าของข้อมูล การอนุญาตให้ใช้ข้อมูล ระยะเวลาจัดเก็บ และวิธียืนยันตัวตนของเจ้าหน้าที่และผู้สนับสนุน
 - งบประมาณ กำลังคน สเปกโฮสต์ ระบบอีเมล เจ้าของงานสำรองข้อมูลและมอนิเตอร์ ผู้อนุมัติ UAT และแผนรับมือเหตุฉุกเฉิน
 
+## ที่มาของข้อมูล
+
+Master Plan ถอดความและจัดหมวดข้อมูลจากบทสนทนา ARIT NET 11 เอกสาร Blueprint ที่ผู้ใช้แนบ และการวางแผนหน้าที่ของงานพัฒนาระบบสารสนเทศ [Master Plan ฉบับต้นทางใน Notion](https://app.notion.com/p/41605edba4f8819cbab7f37f05fcb3e6)
+
 ## เอกสารย่อยใน Notion
 
 รายการด้านล่างเป็นดัชนีจาก Master Plan สำหรับค้นรายละเอียดของแต่ละงาน
 
-| ฉบับ | เอกสาร |
-| --- | --- |
-| 01 | [Software Requirements Specification (SRS)](https://app.notion.com/p/41605edba4f881958f66fe6915ed0b4b) |
-| 02 | [Technical Architecture & System Design (SDD)](https://app.notion.com/p/41605edba4f881549247e2b792d6c777) |
-| 03 | [Agile Development Plan & Sprint Backlog](https://app.notion.com/p/41605edba4f8819ca02bcc471f7fbae3) |
-| 04 | [RACI & Governance Matrix](https://app.notion.com/p/41605edba4f8811887b1f2d239ee40e8) |
-| 05 | [Event Readiness & Operations Plan](https://app.notion.com/p/41605edba4f88180a57af855181d28ca) |
-| 06 | [UI/UX Design Specification](https://app.notion.com/p/41605edba4f88122bfa4d3fcca52c6b9) |
-| 07 | [Component Inventory & Frontend Standards](https://app.notion.com/p/41605edba4f8818ca8bcdc3421e09b04) |
-| 08 | [Six-Screen Interactive UI Prototype](https://app.notion.com/p/41605edba4f8813d8158f39bd37d3ca3) |
-| 09 | [Lucky Draw Wheel: Confirmed & Booth Completion](https://app.notion.com/p/41705edba4f881d19e2dd26e64dc2751) |
+| ลำดับ | เอกสาร | เวอร์ชัน |
+| --- | --- | --- |
+| 01 | [ARIT NET 11 Software Requirements Specification (SRS)](https://app.notion.com/p/01-ARIT-NET-11-Software-Requirements-Specification-SRS-v0-1-41605edba4f881958f66fe6915ed0b4b?pvs=21) | v0.1 |
+| 02 | [ARIT NET 11 Technical Architecture & System Design (SDD)](https://app.notion.com/p/02-ARIT-NET-11-Technical-Architecture-System-Design-SDD-v0-1-41605edba4f881549247e2b792d6c777?pvs=21) | v0.1 |
+| 03 | [ARIT NET 11 Agile Development Plan & Sprint Backlog](https://app.notion.com/p/03-ARIT-NET-11-Agile-Development-Plan-Sprint-Backlog-v0-1-41605edba4f8819ca02bcc471f7fbae3?pvs=21) | v0.1 |
+| 04 | [ARIT NET 11 RACI & Governance Matrix](https://app.notion.com/p/04-ARIT-NET-11-RACI-Governance-Matrix-v0-1-41605edba4f8811887b1f2d239ee40e8?pvs=21) | v0.1 |
+| 05 | [ARIT NET 11 Event Readiness & Operations Plan](https://app.notion.com/p/05-ARIT-NET-11-Event-Readiness-Operations-Plan-v0-1-41605edba4f88180a57af855181d28ca?pvs=21) | v0.1 |
+| 06 | [ARIT NET 11 UI/UX Design Specification](https://app.notion.com/p/06-ARIT-NET-11-UI-UX-Design-Specification-v1-0-41605edba4f88122bfa4d3fcca52c6b9?pvs=21) | v1.0 |
+| 07 | [ARIT NET 11 Component Inventory & Frontend Standards](https://app.notion.com/p/07-ARIT-NET-11-Component-Inventory-Frontend-Standards-v1-0-41605edba4f8818ca8bcdc3421e09b04?pvs=21) | v1.0 |
+| 08 | [ARIT NET 11 Six-Screen Interactive UI Prototype](https://app.notion.com/p/08-ARIT-NET-11-Six-Screen-Interactive-UI-Prototype-v1-0-41605edba4f8813d8158f39bd37d3ca3?pvs=21) | v1.0 |
+| 09 | [ARIT NET 11 Lucky Draw Wheel: Confirmed & Booth Completion](https://app.notion.com/p/09-ARIT-NET-11-Lucky-Draw-Wheel-Confirmed-Booth-Completion-v0-1-41705edba4f881d19e2dd26e64dc2751?pvs=21) | v0.1 |

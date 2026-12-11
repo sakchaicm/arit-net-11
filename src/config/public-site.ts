@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+
+export const siteName = "ARIT NET 11";
+export const siteOrigin = new URL(process.env.SITE_URL || "https://aritnet11.rmutl.ac.th").origin;
+export const lanternImage = "/images/lanna-lantern.webp";
+
+export const publicRoutes = {
+  home: { path: "/", label: "หน้าแรก" },
+  about: { path: "/about", label: "เกี่ยวกับงาน" },
+  schedule: { path: "/schedule", label: "กำหนดการ" },
+  speakers: { path: "/speakers", label: "วิทยากร" },
+  venue: { path: "/venue", label: "สถานที่จัดงาน" },
+  universities: { path: "/universities", label: "เครือข่าย 9 มทร." },
+  sponsors: { path: "/sponsors", label: "ผู้สนับสนุน" },
+  contact: { path: "/contact", label: "ติดต่อ" },
+  registration: { path: "/registration", label: "การลงทะเบียน" },
+} as const;
+
+export type PublicRoute = (typeof publicRoutes)[keyof typeof publicRoutes];
+
+export function publicMetadata(route: PublicRoute, description: string): Metadata {
+  const title = route.path === "/"
+    ? `${siteName} | การประชุมเครือข่าย 9 มทร.`
+    : `${route.label} | ${siteName}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: route.path },
+    openGraph: {
+      title,
+      description,
+      url: route.path,
+      type: "website",
+      siteName,
+      locale: "th_TH",
+      images: [{ url: lanternImage, width: 1536, height: 1024, alt: "ภาพประกอบโคมล้านนา" }],
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
