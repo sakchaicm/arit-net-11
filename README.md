@@ -8,11 +8,11 @@
 - **เจ้าหน้าที่และผู้สนับสนุน** — สแกน QR เพื่อเช็กอินและบันทึกการเยี่ยมชมบูธ พร้อมแดชบอร์ดสำหรับผู้สนับสนุน
 - **ผู้จัดงาน** — ระบบหลังบ้านสำหรับจัดการผู้เข้าร่วมและกิจกรรม พร้อมวงล้อจับรางวัลสองประเภท ได้แก่ ผู้ที่ยืนยันการลงทะเบียน และผู้ที่ยืนยันการลงทะเบียนและเยี่ยมชมบูธที่กำหนดครบ กติการางวัลอยู่ระหว่างรอคณะกรรมการยืนยัน
 
-เทคโนโลยีตามแผนคือ Next.js App Router สำหรับเว็บและ API, React, TypeScript, Tailwind CSS v4, MySQL, NGINX และ Docker
+เว็บใช้ Next.js App Router, React, TypeScript และ Tailwind CSS v4 โดยแอปเชื่อม MySQL จากฝั่งเซิร์ฟเวอร์และเตรียมเผยแพร่ผ่าน Vercel
 
 ## เริ่มใช้งานในเครื่อง
 
-ใช้ Node.js 20.9 ขึ้นไป แล้วติดตั้งและเปิดหน้า Home
+ใช้ Node.js 24 รันแอปในเครื่องได้โดยตรง
 
 ```sh
 npm ci
@@ -21,7 +21,19 @@ npm run dev
 
 เปิด [http://localhost:3000](http://localhost:3000) ใช้ `npm run lint`, `npm run typecheck` และ `npm run build` เพื่อตรวจสอบโปรเจกต์
 
-หน้าสาธารณะเรนเดอร์จากเซิร์ฟเวอร์เมื่อมีคำขอ แต่ละหน้ามี URL และ metadata ของตนเอง เช่น `/schedule`, `/venue` และ `/registration` ตั้ง `SITE_URL` เป็น origin สาธารณะก่อน `npm run build` และใช้ค่าเดียวกันตอน `npm run start` เพื่อให้ canonical, Open Graph, `/sitemap.xml` และ `/robots.txt` ใช้โดเมนเดียวกัน ค่าเริ่มต้นคือ `https://aritnet11.rmutl.ac.th` ตาม Master Plan
+หน้าเว็บสาธารณะและโหมดทดลอง `/registration?preview=1` เปิดได้ทันที หากต้องการทดสอบการบันทึกข้อมูล ให้ใช้ MySQL ที่ติดตั้งในเครื่องหรือเซิร์ฟเวอร์ MySQL สำหรับทดสอบ แล้วตั้ง `DATABASE_URL` ใน `.env` ดูขั้นตอนตั้งค่าฐานข้อมูลด้านล่าง
+
+หน้าสาธารณะเรนเดอร์จากเซิร์ฟเวอร์เมื่อมีคำขอ แต่ละหน้ามี URL และ metadata ของตนเอง เช่น `/schedule`, `/venue` และ `/registration`
+
+## Deploy บน Vercel
+
+ตอนนี้ [`vercel.json`](vercel.json) พักการ deploy อัตโนมัติจาก `main` ไว้ ใช้ขั้นตอนต่อไปเมื่อพร้อมเผยแพร่เว็บไซต์ [การตั้งค่า Git ของ Vercel](https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled)
+
+1. Import repo `rmutl-arit/arit-net-11` จาก GitHub เลือก root ของ repo และตั้ง Production Branch เป็น `main` โดยใช้ Next.js preset จาก [`vercel.json`](vercel.json)
+2. ตั้ง `SITE_URL` เป็น HTTPS origin ของโดเมนจริงใน Vercel หากยังใช้ `vercel.app` สามารถเว้นไว้เพื่อใช้ `VERCEL_PROJECT_PRODUCTION_URL` ซึ่ง Vercel ส่งให้ทั้ง build และ runtime ค่าเดียวกันใช้กับ canonical, Open Graph, `/sitemap.xml` และ `/robots.txt` [Vercel System Environment Variables](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_project_production_url)
+3. ตั้ง `REGISTRATION_OPEN=false` หรือเว้นไว้เพื่อปิดรับลงทะเบียน ส่วน `DATABASE_URL`, `REGISTRATION_NOTICE_URL` และ `REGISTRATION_NOTICE_VERSION` ให้เพิ่มผ่าน Vercel Environment Variables เมื่อเตรียมเปิดรับจริง แยกค่าของ Preview และ Production [Vercel Environment Variables](https://vercel.com/docs/environment-variables)
+4. รัน [MySQL migration](db/migrations/001_registration.sql) กับฐานข้อมูลเป้าหมายก่อนเปิดรับลงทะเบียน แยกขั้นตอน migration ออกจากการ build และ deploy แอป
+5. เมื่อต้องการให้การ push ไป `main` เริ่ม deploy อัตโนมัติ ให้ลบค่า `git.deploymentEnabled.main` ออกจาก `vercel.json`
 
 ## สถานะและเอกสารใน repo
 

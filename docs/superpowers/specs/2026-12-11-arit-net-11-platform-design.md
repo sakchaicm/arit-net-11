@@ -179,7 +179,7 @@
 
 | | A. Next.js monolith (เลือก) | B. แยก API + SPA | C. ใช้บริการสำเร็จรูป (Google Forms / Eventbrite) |
 |---|---|---|---|
-| ภาพรวม | Next.js App Router ทำทั้งหน้าเว็บและ API, MySQL, NGINX, Docker | API แยก เช่น NestJS + React SPA | ฟอร์ม + spreadsheet + แอปสแกนทั่วไป |
+| ภาพรวม | Next.js App Router ทำทั้งหน้าเว็บและ API บน Vercel และเชื่อม MySQL | API แยก เช่น NestJS + React SPA | ฟอร์ม + spreadsheet + แอปสแกนทั่วไป |
 | ข้อดี | ตรงกับแผนใน README, deploy ชุดเดียว, ใช้ type ร่วมกัน | แยกทีมทำงานได้ | เร็ว ไม่ต้องดูแล server |
 | ข้อเสีย | ต้องระวังแยก server/client code | สองระบบต้อง deploy และ version คู่กัน เกินจำเป็นสำหรับงานไม่กี่วัน | ทำบูธ + Pool B + PDPA consent แยกตามผู้สนับสนุนไม่ได้ และใช้แบรนด์ไม่ได้ |
 
@@ -190,9 +190,7 @@
 ```
  มือถือผู้เข้าร่วม / แท็บเล็ตสแกน / จอ projector / PC ผู้จัด
                          │ HTTPS
-                    ┌────▼────┐
-                    │  NGINX  │  TLS, gzip, rate-limit /api/scan/*, cache static
-                    └────┬────┘
+                         │ Vercel (HTTPS, routing, static assets)
               ┌──────────▼───────────┐
               │  Next.js (App Router) │  RSC pages + Route Handlers (/api/*)
               │  - auth & RBAC        │  Server Actions สำหรับฟอร์มหลังบ้าน
@@ -203,17 +201,17 @@
              ┌────▼───┐    ┌─────▼──────┐
              │ MySQL 8│    │ SMTP relay │  (ของมหาวิทยาลัย หรือบริการอีเมล) [ต้องยืนยัน]
              └────────┘    └────────────┘
-     ทุกตัวรันใน Docker Compose: nginx, app, mysql, (backup cron)
+     MySQL และ SMTP เป็นบริการแยกจากแอปบน Vercel
 ```
 
 **การตัดสินใจทางเทคนิค** (**[ข้อเสนอ]** ทั้งหมด ยกเว้นที่ระบุว่า [repo])
-- Next.js App Router, React, TypeScript, Tailwind CSS v4, MySQL, NGINX, Docker **[repo]**
+- Next.js App Router, React, TypeScript, Tailwind CSS v4, MySQL และ Vercel **[repo]**
 - ORM: **Drizzle ORM** + `mysql2` เพราะ schema-as-code เป็น TypeScript, migration เป็น SQL ที่อ่านได้ และ bundle เล็ก (Prisma ก็ใช้ได้ ให้ผู้พัฒนาเลือก)
 - Auth: session cookie (httpOnly, เก็บ session ใน DB) ทุก role เข้าสู่ระบบด้วย magic link ทางอีเมล (FR-REG-04) และ RBAC ตรวจใน middleware และ route handler ทุกตัว
 - QR: สร้างที่ server เป็น SVG (`qrcode`) และใช้สแกนด้วย `@zxing/browser` หรือ BarcodeDetector API ถ้าเครื่องรองรับ
 - Validation: Zod ใช้ร่วมกันทั้งฟอร์มและ API
 - Charts: Recharts หรือ ECharts โดยตั้งค่าสีจาก `brand.ts`
-- Hosting: VM/server ของ RMUTL หนึ่งเครื่อง **[ต้องยืนยัน]** ขนาดแนะนำ 4 vCPU / 8 GB พร้อม backup MySQL ทุกชั่วโมงในวันงาน
+- Hosting: Vercel สำหรับ SSR, Route Handlers และ Server Actions โดยแยกค่าของ Preview/Production รัน migration และจัดการ backup กับ MySQL โดยตรง [ขั้นตอน deploy](../../../README.md#deploy-บน-vercel)
 
 ## 8. Data Model (ER โดยย่อ)
 
@@ -336,7 +334,7 @@ speakers, hotels, attendee_types, audit_logs, email_logs, settings
 
 | ระยะ | ขอบเขต | พร้อมเมื่อ |
 |---|---|---|
-| P0 Foundation | Next.js + Tailwind v4 + tokens, Docker Compose, DB schema, auth, RBAC | ก่อนเปิดลงทะเบียน |
+| P0 Foundation | Next.js + Tailwind v4 + tokens, Vercel, DB schema, auth, RBAC | ก่อนเปิดลงทะเบียน |
 | P1 Registration | S1–S4, อีเมลยืนยัน, หลังบ้านจัดการผู้เข้าร่วม, แดชบอร์ด funnel | เปิดลงทะเบียน |
 | P2 On-site | S5–S7, สแกนเช็กอิน + ออฟไลน์, บูธ, แดชบอร์ดผู้สนับสนุน | ≥ 2 สัปดาห์ก่อนงาน (เผื่อซ้อมสแกนจริง) |
 | P3 Lucky draw & reports | S9, draw service, รายงานหลังงาน | ≥ 1 สัปดาห์ก่อนงาน |

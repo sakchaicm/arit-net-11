@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 
 export const siteName = "ARIT NET 11";
 export const eventTitle = "การประชุมเครือข่ายสำนักวิทยบริการและเทคโนโลยีสารสนเทศ 9 มทร. ครั้งที่ 11";
-export const siteOrigin = new URL(process.env.SITE_URL || "https://aritnet11.rmutl.ac.th").origin;
+const vercelProductionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const siteOrigin = new URL(
+  process.env.SITE_URL || (vercelProductionHost ? `https://${vercelProductionHost}` : "https://aritnet11.rmutl.ac.th"),
+).origin;
 export const lanternImage = "/images/lanna-lantern.webp";
 
 export const publicRoutes = {

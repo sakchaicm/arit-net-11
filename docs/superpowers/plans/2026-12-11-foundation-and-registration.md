@@ -4,16 +4,16 @@
 
 **Goal:** Ship a deployable Next.js app with the public site from the "Landing Page" canvas, 3-step individual and group registration, magic-link login, a signed QR pass, and an organizer view to list/export attendees and see the registration funnel.
 
-**Architecture:** One Next.js App Router app (pages + Route Handlers) on MySQL 8 via Drizzle ORM, behind NGINX, all in Docker Compose. Domain logic lives in plain TypeScript service modules under `src/server/*` that take a `db` handle, tested with Vitest against a real MySQL test database; route handlers and pages stay thin.
+**Architecture:** One Next.js App Router app on Vercel (pages + Route Handlers) with external MySQL 8 via Drizzle ORM and `mysql2`. Domain logic lives in TypeScript service modules under `src/server/*` that take a `db` handle. Database migrations run separately and database tests use an isolated MySQL schema.
 
-**Tech Stack:** Next.js (latest stable, App Router) · React · TypeScript strict · Tailwind CSS v4 · Drizzle ORM + `mysql2` · Zod · Nodemailer · `qrcode` · Vitest + Testing Library · Playwright (one e2e) · Docker Compose · NGINX.
+**Tech Stack:** Next.js (App Router) · React · TypeScript strict · Tailwind CSS v4 · MySQL + Drizzle ORM + `mysql2` · Zod · Nodemailer · `qrcode` · Vitest + Testing Library · Playwright · Vercel.
 
 **Spec:** `docs/superpowers/specs/2026-12-11-arit-net-11-platform-design.md` v0.2 — covers §4.1 (FR-PUB-01…07), §4.2 (FR-REG-01…06, 08), §4.3 FR-QR-01/02/04, §4.6 FR-ADM-01/06, §5.1 funnel + per-university + diet, §7, §8 tables needed here, §12 P0–P1.
 **UI source:** canvas https://claude.ai/artifact/7fWaJk7ta5K37dFmepuB5q, page "Landing Page" (artboards Home, About, Schedule, Speakers, Venue, Sponsors, Register, Login) and page "Design System" artboard "05 Components". Implementers read the matching artboard before building a page and copy its Thai labels exactly.
 
 ## Global Constraints
 
-- Node ≥ 24, npm; TypeScript `strict: true`.
+- Node.js 24, npm and TypeScript `strict: true`.
 - Styling only through `src/styles/tokens.css` utilities and `src/config/brand.ts`; no new hex colours in components. Layout per canvas: container `max-w-[72rem]`, radius 8 controls / 12 cards / 16 CTA band & pass card, touch targets ≥ 44px, body line-height 1.75.
 - Charts use `chartColors` / `chartSequential` only; the 9 universities are one colour `#23428F` sorted by count (DD-004).
 - Fonts via `src/config/fonts.ts` (Anuphan headings 600/700, Noto Sans Thai + Inter body, tabular numerals); `<html lang="th">`.
@@ -47,8 +47,7 @@
 ## File Structure
 
 ```
-docker-compose.yml            app, mysql, mysql-test (port 3307, tmpfs), nginx
-Dockerfile · deploy/nginx.conf · .env.example · drizzle.config.ts
+vercel.json · .vercelignore · .env.example · drizzle.config.ts
 vitest.config.ts · vitest.setup.ts · playwright.config.ts
 src/app/
   layout.tsx · globals.css
@@ -103,10 +102,10 @@ e2e/register.spec.ts
 - [ ] **Step 5:** Run `npm test`. Expected: PASS.
 - [ ] **Step 6: Commit** `feat: scaffold Next.js app with tokens and UI primitives`
 
-### Task 2: Docker Compose, schema, seed
+### Task 2: MySQL schema and seed
 
 **Files:**
-- Create: `docker-compose.yml`, `.env.example`, `drizzle.config.ts`, `src/server/db/client.ts`, `src/server/db/schema.ts`, `src/server/db/seed.ts`, `src/server/settings/service.ts`, `tests/helpers/db.ts`
+- Use `.env.example` for connection settings. Create `drizzle.config.ts`, `src/server/db/client.ts`, `src/server/db/schema.ts`, `src/server/db/seed.ts`, `src/server/settings/service.ts`, `tests/helpers/db.ts`.
 - Test: `tests/server/db/schema.test.ts`, `tests/server/settings/service.test.ts`
 
 **Interfaces:**
@@ -116,7 +115,7 @@ e2e/register.spec.ts
 - `seed()` inserts: 10 universities in alphabetical Thai order (กรุงเทพ, ตะวันออก, ธัญบุรี, พระนคร, รัตนโกสินทร์, ล้านนา, ศรีวิชัย, สุวรรณภูมิ, อีสาน, then `อื่น ๆ` last) with `short_name_th` `มทร.xxx`, `is_host` true only for `RMUTL`; one placeholder attendee type `ผู้เข้าร่วมทั่วไป`; `registration_open=true`, `registration_capacity=1500`, `privacy_notice_version="2026-12-v1"`.
 
 - [ ] **Step 1: Write the failing tests:** universities count 10, `RMUTL` is host, `OTHER` sorts last; Thai name round-trips byte-identical; duplicate `pass_code` and duplicate `users.email` each throw; `getSetting(db,"venue_name")` → `null` before set, value after `setSetting`.
-- [ ] **Step 2:** `docker compose up -d mysql-test`; run `npm test -- tests/server`. Expected: FAIL.
+- [ ] **Step 2:** Configure the test database connection for an isolated MySQL schema and run `npm test -- tests/server`. Expected: FAIL.
 - [ ] **Step 3:** Implement (utf8mb4_unicode_ci; unique `users.email`, `attendees.pass_code`, `attendees.user_id`; indexes on `attendees(status)`, `attendees(university_id)`), `drizzle-kit generate`, migration runner in `resetTestDb`, seed.
 - [ ] **Step 4:** Run. Expected: PASS.
 - [ ] **Step 5: Commit** `feat: add MySQL schema, settings and seed`
@@ -263,13 +262,13 @@ e2e/register.spec.ts
 - [ ] **Step 4:** Run. Expected: PASS.
 - [ ] **Step 5: Commit** `feat: add admin attendee management and registration analytics`
 
-### Task 10: Container build, NGINX, end-to-end
+### Task 10: Vercel deployment and end-to-end verification
 
 **Files:**
-- Create: `Dockerfile`, `deploy/nginx.conf`, `playwright.config.ts`, `e2e/register.spec.ts`, test-only `src/app/api/test/outbox/route.ts`; Modify: `docker-compose.yml`, `README.md` (run/deploy section)
+- Use `vercel.json`, `.vercelignore`, and the [README deployment guide](../../../README.md#deploy-บน-vercel). Create `playwright.config.ts`, `e2e/register.spec.ts` and the test-only outbox route.
 
 - [ ] **Step 1: Write the failing e2e test:** `/` → click `ลงทะเบียน` → complete 3 steps → read confirm link from `/api/test/outbox` → open it → `/me/pass` shows `AN11-` code and an `svg`; `/admin` anonymous → redirected to `/login`; at 375px width the header menu opens and lists 5 links.
-- [ ] **Step 2:** `docker compose up -d --build`; `npx playwright test`. Expected: FAIL.
-- [ ] **Step 3:** Implement: `output: "standalone"`; container runs migrations then `node server.js`; NGINX TLS (self-signed dev), gzip, `limit_req` 10 r/s burst 20 on `/api/register` and `/api/auth/`. `/api/test/outbox` returns 404 unless `NODE_ENV !== "production"` and `SMTP_URL=memory://`.
-- [ ] **Step 4:** `npx playwright test` and `npm test`. Expected: all PASS.
-- [ ] **Step 5: Commit** `chore: add Docker build, NGINX config and registration e2e`
+- [ ] **Step 2:** Start the app locally with an isolated test database and run `npx playwright test`. Expected: FAIL until the full flow is implemented.
+- [ ] **Step 3:** Apply migrations separately. Deploy the Next.js app to Vercel and configure the domain, per-environment variables and rate limits for public submission and login. Keep the test outbox local and deploy with live registration disabled until release requirements are met.
+- [ ] **Step 4:** Run `npx playwright test` and `npm test`, then verify the deployed pages, canonical URLs, and registration status. Expected: all PASS.
+- [ ] **Step 5: Commit** `chore: configure Vercel deployment and registration e2e`
