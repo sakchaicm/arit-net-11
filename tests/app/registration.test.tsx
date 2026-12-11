@@ -204,6 +204,47 @@ describe("RegistrationWizard", () => {
     expect(screen.getByText("ครบ 50 คนต่อครั้งแล้ว")).toBeInTheDocument();
   }, 30_000);
 
+  async function reachReview(user: User) {
+    await fillPerson(user, form());
+    await user.click(screen.getByRole("button", { name: "ถัดไป" }));
+    await user.click(screen.getByLabelText("ยินยอมให้ใช้ข้อมูลเพื่อการจัดงาน (จำเป็น)"));
+    await user.click(screen.getByRole("button", { name: "ถัดไป" }));
+  }
+
+  it("uses a fresh request key after a conflict so the user can submit again", async () => {
+    const user = userEvent.setup();
+    submitRegistration
+      .mockResolvedValueOnce({ status: "conflict" })
+      .mockResolvedValueOnce({ status: "submitted", reference: "ref-3" });
+    await renderWizard();
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "ยืนยันการลงทะเบียน" }));
+    expect(await screen.findByText("รายการนี้ส่งไปแล้วด้วยข้อมูลชุดอื่น กรุณาเริ่มรายการใหม่")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "ยืนยันการลงทะเบียน" }));
+    expect(submitRegistration).toHaveBeenCalledTimes(2);
+    const [first, second] = submitRegistration.mock.calls.map(([input]) => input.requestKey);
+    expect(second).not.toBe(first);
+    expect(await screen.findByText("ref-3")).toBeInTheDocument();
+  });
+
+  it("keeps the key for a plain retry but renews it after an edit", async () => {
+    const user = userEvent.setup();
+    submitRegistration.mockResolvedValue({ status: "unavailable" });
+    await renderWizard();
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "ยืนยันการลงทะเบียน" }));
+    await screen.findByText("ส่งข้อมูลไม่สำเร็จ ข้อมูลที่กรอกยังอยู่ กรุณาลองอีกครั้ง");
+    await user.click(screen.getByRole("button", { name: "ยืนยันการลงทะเบียน" }));
+    await user.click(screen.getByRole("button", { name: "แก้ไขความยินยอม" }));
+    await user.click(screen.getByLabelText("แบ่งปันข้อมูลกับผู้สนับสนุนที่ไปเยี่ยมบูธ (ไม่บังคับ)"));
+    await user.click(screen.getByRole("button", { name: "ถัดไป" }));
+    await user.click(screen.getByRole("button", { name: "ยืนยันการลงทะเบียน" }));
+    const keys = submitRegistration.mock.calls.map(([input]) => input.requestKey);
+    expect(keys).toHaveLength(3);
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[0]);
+  });
+
   it("preview mode never calls the server action", async () => {
     const user = userEvent.setup();
     await renderWizard(true);

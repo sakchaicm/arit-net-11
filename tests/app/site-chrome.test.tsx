@@ -61,6 +61,30 @@ describe("SiteHeader", () => {
   });
 });
 
+describe("SiteNav mobile menu", () => {
+  it("closes on Escape while focus is on the toggle", async () => {
+    const user = userEvent.setup();
+    await renderShell();
+    const toggle = screen.getByRole("button", { name: "เปิดเมนู" });
+    await user.click(toggle);
+    expect(toggle).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+  });
+
+  it("closes on a click outside but not on a click inside the menu", async () => {
+    const user = userEvent.setup();
+    await renderShell();
+    const toggle = screen.getByRole("button", { name: "เปิดเมนู" });
+    await user.click(toggle);
+    await user.click(screen.getByRole("navigation", { name: "เมนูหลัก" }));
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await user.click(screen.getByText("เนื้อหา"));
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
 describe("SiteFooter", () => {
   it("has the three design columns and links to /privacy", async () => {
     await renderShell();

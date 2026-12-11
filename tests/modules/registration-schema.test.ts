@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { requestLoginLink } from "@/app/login/actions";
 import { submitRegistration } from "@/app/registration/actions";
 import { detailsSchema, registrationErrors, registrationSubmissionSchema } from "@/modules/registration/schema";
@@ -87,12 +87,44 @@ describe("registration schema", () => {
   });
 });
 
+vi.mock("@/modules/registration/repository", () => ({ saveRegistration: vi.fn() }));
+
 describe("server actions", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  const openRegistration = () => {
+    vi.stubEnv("REGISTRATION_OPEN", "true");
+    vi.stubEnv("DATABASE_URL", "mysql://user:pass@localhost:3306/aritnet11");
+  };
+  const valid = {
+    requestKey: "6f1c2a0e-8a6f-4c7b-9d55-1f2e3d4c5b6a",
+    noticeVersion: "2026-12-v1",
+    mode: "individual",
+    coordinatorEmail: "",
+    participants: [{ ...person, dietNote: "" }],
+    consent: { eventOps: true, sponsorShare: false },
+    noticeAcknowledged: false,
+  };
+
   it("registration stays closed unless REGISTRATION_OPEN=true", async () => {
-    const previous = process.env.REGISTRATION_OPEN;
-    delete process.env.REGISTRATION_OPEN;
-    await expect(submitRegistration({})).resolves.toEqual({ status: "closed" });
-    process.env.REGISTRATION_OPEN = previous;
+    vi.stubEnv("REGISTRATION_OPEN", "");
+    vi.stubEnv("DATABASE_URL", "mysql://user:pass@localhost:3306/aritnet11");
+    await expect(submitRegistration(valid)).resolves.toEqual({ status: "closed" });
+  });
+
+  it("returns field errors before touching the database", async () => {
+    openRegistration();
+    const { saveRegistration } = await import("@/modules/registration/repository");
+    const result = await submitRegistration({ ...valid, participants: [{ ...person, phone: "123", dietNote: "" }] });
+    expect(result).toEqual({ status: "invalid", errors: { "participants.0.phone": "กรอกหมายเลขโทรศัพท์ 10 หลัก" } });
+    expect(saveRegistration).not.toHaveBeenCalled();
+  });
+
+  it("reports notice-changed when the submitted notice version is stale", async () => {
+    openRegistration();
+    const { saveRegistration } = await import("@/modules/registration/repository");
+    await expect(submitRegistration({ ...valid, noticeVersion: "2025-01-v0" })).resolves.toEqual({ status: "notice-changed" });
+    expect(saveRegistration).not.toHaveBeenCalled();
   });
 
   it("login returns the same result for any valid email and a Thai error otherwise", async () => {

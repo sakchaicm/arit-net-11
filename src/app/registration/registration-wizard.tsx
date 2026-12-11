@@ -96,6 +96,11 @@ export function RegistrationWizard({ preview, notice, registrationWindow }: Regi
     setStep(errorStep);
   }
 
+  /** Any edit changes the payload, so the next submit needs a fresh idempotency key. */
+  function edited() {
+    requestKey.current = null;
+  }
+
   function clearError(path: string) {
     setErrors((previous) => {
       if (!(path in previous)) return previous;
@@ -107,11 +112,13 @@ export function RegistrationWizard({ preview, notice, registrationWindow }: Regi
 
   function changeMode(next: Mode) {
     if (next === mode) return;
+    edited();
     setMode(next);
     setErrors({});
   }
 
   function updateRow(rowId: number, key: ParticipantKey, value: string) {
+    edited();
     setRows((previous) =>
       previous.map((row) =>
         row.id === rowId
@@ -124,12 +131,14 @@ export function RegistrationWizard({ preview, notice, registrationWindow }: Regi
 
   function addRow() {
     if (rows.length >= maxParticipants) return;
+    edited();
     const id = nextId.current++;
     focusTarget.current = participantFieldId(id, "prefix");
     setRows((previous) => (previous.length < maxParticipants ? [...previous, emptyParticipant(id)] : previous));
   }
 
   function removeRow(rowId: number) {
+    edited();
     focusTarget.current = "reg-add-participant";
     setRows((previous) => (previous.length > 1 ? previous.filter((row) => row.id !== rowId) : previous));
     setErrors({});
@@ -233,6 +242,8 @@ export function RegistrationWizard({ preview, notice, registrationWindow }: Regi
         );
         showErrors(result.errors, privacyStep ? 1 : 0);
       } else {
+        // A conflict means this key was used for different data: start a new request next time.
+        if (result.status === "conflict") requestKey.current = null;
         focusTarget.current = "registration-message";
         setMessage(failureMessages[result.status]);
       }
@@ -328,7 +339,7 @@ export function RegistrationWizard({ preview, notice, registrationWindow }: Regi
               ) : null}
 
               {shownErrors.length > 0 ? (
-                <div id="registration-errors" role="alert" tabIndex={-1} className="rounded-md border-l-4 border-danger bg-danger-subtle p-4 text-body-sm text-danger-on-subtle">
+                <div id="registration-errors" role="alert" tabIndex={-1} className="rounded-md border border-danger bg-danger-subtle p-4 text-body-sm text-danger-on-subtle">
                   <p className="font-semibold">กรุณาตรวจสอบข้อมูล {shownErrors.length} รายการ</p>
                   <ul className="mt-1 list-disc pl-5">
                     {shownErrors.map(([path, error]) => (
@@ -398,6 +409,7 @@ export function RegistrationWizard({ preview, notice, registrationWindow }: Regi
                             value={coordinatorEmail}
                             error={errors.coordinatorEmail}
                             onChange={(event) => {
+                              edited();
                               setCoordinatorEmail(event.target.value);
                               clearError("coordinatorEmail");
                             }}
@@ -492,6 +504,7 @@ export function RegistrationWizard({ preview, notice, registrationWindow }: Regi
                             aria-invalid={errors["consent.eventOps"] ? "true" : undefined}
                             aria-describedby={errors["consent.eventOps"] ? `${consentEventOpsId}-error` : undefined}
                             onChange={(event) => {
+                              edited();
                               setConsent((previous) => ({ ...previous, eventOps: event.target.checked }));
                               clearError("consent.eventOps");
                             }}
@@ -508,7 +521,10 @@ export function RegistrationWizard({ preview, notice, registrationWindow }: Regi
                           <input
                             type="checkbox"
                             checked={consent.sponsorShare}
-                            onChange={(event) => setConsent((previous) => ({ ...previous, sponsorShare: event.target.checked }))}
+                            onChange={(event) => {
+                              edited();
+                              setConsent((previous) => ({ ...previous, sponsorShare: event.target.checked }));
+                            }}
                             className="mt-1 size-5 shrink-0 accent-primary"
                           />
                           <span>แบ่งปันข้อมูลกับผู้สนับสนุนที่ไปเยี่ยมบูธ (ไม่บังคับ)</span>
@@ -528,6 +544,7 @@ export function RegistrationWizard({ preview, notice, registrationWindow }: Regi
                             aria-invalid={errors.noticeAcknowledged ? "true" : undefined}
                             aria-describedby={errors.noticeAcknowledged ? `${noticeAckId}-error` : undefined}
                             onChange={(event) => {
+                              edited();
                               setNoticeAcknowledged(event.target.checked);
                               clearError("noticeAcknowledged");
                             }}
