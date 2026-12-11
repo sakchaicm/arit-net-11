@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Connection, RowDataPacket } from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { formatBackfillReport, readBackfillReport } from "@/modules/db/backfill-report";
 import { migrationsDir, runMigrations } from "@/modules/db/migrations";
 import { saveRegistration } from "@/modules/registration/repository";
 import { connectTestDb, dropAllTables, hasTestDb, resetTestDb, safeTestDatabaseUrl } from "../helpers/db";
@@ -40,6 +41,8 @@ describe.skipIf(!hasTestDb)("P0 schema on MySQL (test database)", () => {
     expect(list).toHaveLength(10);
     expect(list.filter((row) => row.is_host).map((row) => row.code)).toEqual(["RMUTL"]);
     expect(list.at(-1)?.code).toBe("OTHER");
+    const [host] = await rows<RowDataPacket>("SELECT short_name_th FROM universities WHERE code = 'RMUTL'");
+    expect(host.short_name_th).toBe("มทร.ล้านนา"); // seed overwrote 003's neutral label
   });
 
   it("stores the event in Asia/Bangkok with the site title", async () => {
@@ -185,5 +188,11 @@ describe.skipIf(!hasTestDb)("migration 003 on a database that only had 001 (test
       { university: "OTHER", type: "guest", diet: "normal" },
     ]);
     expect(participants[1]).toMatchObject({ university_code: "OTHER", organization: "สถาบันภายนอก" });
+  });
+
+  it("the step-2 backfill report finds no unlinked rows in the legacy fixture", async () => {
+    const report = await readBackfillReport(db);
+    expect(report.every(({ ids }) => ids.length === 0)).toBe(true);
+    expect(formatBackfillReport(report).at(-1)).toBe("all rows backfilled");
   });
 });

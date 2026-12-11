@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import type { Connection, RowDataPacket } from "mysql2/promise";
+import { createConnection, type Connection, type RowDataPacket } from "mysql2/promise";
 
 export const migrationsDir = path.resolve(process.cwd(), "db/migrations");
 export const seedFile = path.resolve(process.cwd(), "db/seed/p0_arit_net_11.sql");
@@ -92,6 +92,47 @@ export function migrationConnectionOptions(uri: string) {
   return { uri, multipleStatements: true, charset: "utf8mb4_0900_ai_ci", timezone: "Z" } as const;
 }
 
+/** Error text with the URL and its password (raw or percent-decoded) replaced by `***`. */
+export function safeErrorMessage(error: unknown, url: string) {
+  let message = error instanceof Error ? error.message : String(error);
+  const secrets = [url];
+  try {
+    const { password } = new URL(url);
+    if (password) secrets.push(password, decodeURIComponent(password));
+  } catch {
+    // Unparseable URL: only the whole string can be redacted.
+  }
+  for (const secret of secrets.filter(Boolean).sort((a, b) => b.length - a.length)) {
+    message = message.split(secret).join("***");
+  }
+  return message;
+}
+
+/**
+ * Opens the migration/seed connection. mysql2 parses the URI synchronously and its TypeError
+ * carries the full string (password included) in `input`, so the URL is validated here first and
+ * every failure is rethrown as a plain Error with a redacted message.
+ */
+export async function openMigrationConnection(url: string): Promise<Connection> {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error("The database URL is not a valid mysql:// URL");
+  }
+  if (parsed.protocol !== "mysql:") throw new Error("The database URL is not a valid mysql:// URL");
+  try {
+    return await createConnection(migrationConnectionOptions(url));
+  } catch (error) {
+    throw new Error(`Cannot connect to the database: ${safeErrorMessage(error, url)}`);
+  }
+}
+
+/** `--baseline` exists only for a database where 001 was applied by hand. */
+export function assertBaselineVersion(version: string) {
+  if (version !== "001") throw new Error("--baseline accepts only 001 (the migration applied by hand before the runner existed)");
+}
+
 /** Puts the session in UTC so `DEFAULT CURRENT_TIMESTAMP(3)` on DATETIME(3) columns stores UTC. */
 export async function setUtcSession(connection: Connection) {
   await connection.query("SET time_zone = '+00:00'");
@@ -135,9 +176,8 @@ async function withLock<T>(connection: Connection, run: () => Promise<T>) {
 export interface RunOptions {
   dir?: string;
   /**
-   * Record files up to this version as applied without running them. Only for a database that
-   * already has those tables (e.g. 001 applied by hand before the runner existed) and an empty
-   * history.
+   * Record 001 as applied without running it. Only `001` is accepted, only while the history is
+   * empty, and only when 001's tables exist (it was applied by hand before the runner existed).
    */
   baseline?: string;
   log?: (message: string) => void;
@@ -154,9 +194,14 @@ export async function runMigrations(connection: Connection, options: RunOptions 
     let applied = await readApplied(connection);
 
     if (baseline) {
+      assertBaselineVersion(baseline);
       if (applied.length > 0) throw new Error("--baseline is only allowed while schema_migrations is empty");
+      for (const table of ["registrations", "registration_participants"]) {
+        if (!(await tableExists(connection, table))) {
+          throw new Error(`--baseline 001 refused: table ${table} does not exist, so 001 was not applied`);
+        }
+      }
       const baselined = files.filter(({ version }) => version <= baseline);
-      if (baselined.at(-1)?.version !== baseline) throw new Error(`No migration file has version ${baseline}`);
       for (const file of baselined) {
         await connection.query("INSERT INTO schema_migrations (version, checksum) VALUES (?, ?)", [file.version, file.checksum]);
         log(`baselined ${file.name} (not executed)`);

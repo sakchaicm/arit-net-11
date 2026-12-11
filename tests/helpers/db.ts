@@ -9,8 +9,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseEnv } from "node:util";
-import { createConnection, type Connection, type RowDataPacket } from "mysql2/promise";
-import { migrationConnectionOptions, runMigrations, runSeed } from "@/modules/db/migrations";
+import type { Connection, RowDataPacket } from "mysql2/promise";
+import { openMigrationConnection, runMigrations, runSeed } from "@/modules/db/migrations";
 
 const root = path.resolve(__dirname, "../..");
 
@@ -71,7 +71,7 @@ export function safeTestDatabaseUrl() {
 
 /** Opens a multi-statement, UTC connection to the checked test database. */
 export async function connectTestDb(): Promise<Connection> {
-  return createConnection(migrationConnectionOptions(safeTestDatabaseUrl()));
+  return openMigrationConnection(safeTestDatabaseUrl());
 }
 
 /** Drops every table of the connected (already checked) test database. */

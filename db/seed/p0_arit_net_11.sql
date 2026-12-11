@@ -1,8 +1,9 @@
 -- P0 seed for ARIT NET 11: the event, universities and registration form options.
 -- Idempotent: safe to re-run after every `npm run db:migrate` (INSERT … ON DUPLICATE KEY UPDATE).
--- This is where display text is edited until the admin content UI exists; migration 003 inserts
--- the same rows once so it can backfill old registrations (tests/db/seed-data.test.ts keeps both
--- equal to src/config/universities.ts, src/config/public-site.ts and the registration schema).
+-- This is where display text, order and the host are edited until the admin content UI exists
+-- (tests/db/seed-data.test.ts keeps it equal to src/config/universities.ts,
+-- src/config/public-site.ts and the registration schema). Migration 003 inserts the same codes
+-- with neutral labels for its backfill; this seed overwrites those labels.
 -- Event dates, venue, rooms, sessions, speakers, hotels and contacts are not seeded: they are
 -- still "[รอประกาศ]" and are never hard-coded. Shirt sizes are not seeded: none are offered yet.
 -- Uses the MySQL 8.0.19+ row alias (`AS new`) instead of the deprecated VALUES() function.

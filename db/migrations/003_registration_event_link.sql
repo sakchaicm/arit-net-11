@@ -8,50 +8,34 @@
 -- replacing ON DELETE CASCADE) is NOT part of this file: it comes after the writers are switched.
 -- DDL commits implicitly: this file is not atomic (see src/modules/db/migrations.ts).
 
--- 1. Reference rows the backfill needs. Same values as db/seed/p0_arit_net_11.sql (the seed is
---    where display text is edited later; tests/db/seed-data.test.ts keeps both equal to the
---    TypeScript config). Inserting is a no-op if the seed already created them.
+-- 1. Reference rows the backfill needs: codes only, with neutral labels (the code itself).
+--    db/seed/p0_arit_net_11.sql sets the real title, names, labels, order and host; this file is
+--    immutable once applied, so it holds nothing that tracks the TypeScript config. Inserting is
+--    a no-op where the seed already created the row. Codes the form adds later come from the
+--    seed; rows that still cannot be linked show up in `npm run db:report`.
 INSERT INTO events (slug, edition_number, timezone, status, title_th)
-VALUES ('arit-net-11', 11, 'Asia/Bangkok', 'PUBLISHED', 'การประชุมเครือข่ายสำนักวิทยบริการและเทคโนโลยีสารสนเทศ 9 มทร. ครั้งที่ 11')
+VALUES ('arit-net-11', 11, 'Asia/Bangkok', 'PUBLISHED', 'ARIT NET 11')
 ON DUPLICATE KEY UPDATE id = id;
 
 INSERT INTO universities (code, name_th, short_name_th) VALUES
-  ('RMUTK', 'มหาวิทยาลัยเทคโนโลยีราชมงคลกรุงเทพ', 'มทร.กรุงเทพ'),
-  ('RMUTTO', 'มหาวิทยาลัยเทคโนโลยีราชมงคลตะวันออก', 'มทร.ตะวันออก'),
-  ('RMUTT', 'มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี', 'มทร.ธัญบุรี'),
-  ('RMUTP', 'มหาวิทยาลัยเทคโนโลยีราชมงคลพระนคร', 'มทร.พระนคร'),
-  ('RMUTR', 'มหาวิทยาลัยเทคโนโลยีราชมงคลรัตนโกสินทร์', 'มทร.รัตนโกสินทร์'),
-  ('RMUTL', 'มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา', 'มทร.ล้านนา'),
-  ('RMUTSV', 'มหาวิทยาลัยเทคโนโลยีราชมงคลศรีวิชัย', 'มทร.ศรีวิชัย'),
-  ('RMUTSB', 'มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ', 'มทร.สุวรรณภูมิ'),
-  ('RMUTI', 'มหาวิทยาลัยเทคโนโลยีราชมงคลอีสาน', 'มทร.อีสาน'),
-  ('OTHER', 'อื่น ๆ', 'อื่น ๆ')
+  ('RMUTK', 'RMUTK', 'RMUTK'),
+  ('RMUTTO', 'RMUTTO', 'RMUTTO'),
+  ('RMUTT', 'RMUTT', 'RMUTT'),
+  ('RMUTP', 'RMUTP', 'RMUTP'),
+  ('RMUTR', 'RMUTR', 'RMUTR'),
+  ('RMUTL', 'RMUTL', 'RMUTL'),
+  ('RMUTSV', 'RMUTSV', 'RMUTSV'),
+  ('RMUTSB', 'RMUTSB', 'RMUTSB'),
+  ('RMUTI', 'RMUTI', 'RMUTI'),
+  ('OTHER', 'OTHER', 'OTHER')
 ON DUPLICATE KEY UPDATE id = id;
-
-INSERT INTO event_universities (event_id, university_id, is_host, display_order, is_enabled)
-SELECT e.id, u.id, src.is_host, src.display_order, TRUE
-FROM (
-  SELECT 'RMUTK' AS code, 1 AS display_order, FALSE AS is_host
-  UNION ALL SELECT 'RMUTTO', 2, FALSE
-  UNION ALL SELECT 'RMUTT', 3, FALSE
-  UNION ALL SELECT 'RMUTP', 4, FALSE
-  UNION ALL SELECT 'RMUTR', 5, FALSE
-  UNION ALL SELECT 'RMUTL', 6, TRUE
-  UNION ALL SELECT 'RMUTSV', 7, FALSE
-  UNION ALL SELECT 'RMUTSB', 8, FALSE
-  UNION ALL SELECT 'RMUTI', 9, FALSE
-  UNION ALL SELECT 'OTHER', 10, FALSE
-) AS src
-JOIN universities u ON u.code = src.code
-JOIN events e ON e.slug = 'arit-net-11'
-ON DUPLICATE KEY UPDATE is_enabled = event_universities.is_enabled;
 
 INSERT INTO attendee_types (event_id, code, label_th, display_order, is_enabled)
 SELECT e.id, src.code, src.label_th, src.display_order, TRUE
 FROM (
-  SELECT 'staff_member' AS code, 'บุคลากร' AS label_th, 1 AS display_order
-  UNION ALL SELECT 'executive', 'ผู้บริหาร', 2
-  UNION ALL SELECT 'guest', 'ผู้ได้รับเชิญ', 3
+  SELECT 'staff_member' AS code, 'staff_member' AS label_th, 0 AS display_order
+  UNION ALL SELECT 'executive', 'executive', 0
+  UNION ALL SELECT 'guest', 'guest', 0
 ) AS src
 JOIN events e ON e.slug = 'arit-net-11'
 ON DUPLICATE KEY UPDATE is_enabled = attendee_types.is_enabled;
@@ -59,10 +43,10 @@ ON DUPLICATE KEY UPDATE is_enabled = attendee_types.is_enabled;
 INSERT INTO diet_options (event_id, code, label_th, display_order, is_enabled)
 SELECT e.id, src.code, src.label_th, src.display_order, TRUE
 FROM (
-  SELECT 'normal' AS code, 'ปกติ' AS label_th, 1 AS display_order
-  UNION ALL SELECT 'vegetarian', 'มังสวิรัติ', 2
-  UNION ALL SELECT 'halal', 'ฮาลาล', 3
-  UNION ALL SELECT 'allergy', 'แพ้อาหาร', 4
+  SELECT 'normal' AS code, 'normal' AS label_th, 0 AS display_order
+  UNION ALL SELECT 'vegetarian', 'vegetarian', 0
+  UNION ALL SELECT 'halal', 'halal', 0
+  UNION ALL SELECT 'allergy', 'allergy', 0
 ) AS src
 JOIN events e ON e.slug = 'arit-net-11'
 ON DUPLICATE KEY UPDATE is_enabled = diet_options.is_enabled;

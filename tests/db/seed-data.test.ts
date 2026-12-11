@@ -6,15 +6,13 @@ import { hostUniversityCode, universities, universityPrefix, universityShortPref
 import { attendeeTypes, dietOptions, universityOptions } from "@/modules/registration/schema";
 
 /**
- * The reference rows exist twice: migration 003 inserts them so it can backfill the existing
- * registrations, and the seed upserts them (the place to edit display text). Both must equal the
- * TypeScript config the registration form uses today.
+ * The seed is the place display text and order live, so it must equal the TypeScript config the
+ * registration form uses today. Migration 003 only inserts the codes its backfill needs (neutral
+ * labels the seed overwrites): it is immutable once applied, so it is checked for codes only.
  */
 const root = path.resolve(__dirname, "../..");
-const sources = {
-  seed: readFileSync(path.join(root, "db/seed/p0_arit_net_11.sql"), "utf8"),
-  "migration 003": readFileSync(path.join(root, "db/migrations/003_registration_event_link.sql"), "utf8"),
-};
+const seedSql = readFileSync(path.join(root, "db/seed/p0_arit_net_11.sql"), "utf8");
+const migration003 = readFileSync(path.join(root, "db/migrations/003_registration_event_link.sql"), "utf8");
 
 function insertInto(sql: string, table: string) {
   const chunk = sql.split(/INSERT INTO /).find((part) => part.startsWith(`${table} `) || part.startsWith(`${table}\n`));
@@ -29,7 +27,7 @@ function parse(sql: string) {
   const universityRows = [...insertInto(sql, "universities").matchAll(/\('([A-Z]+)', '([^']+)', '([^']+)'\)/g)].map(
     ([, code, name, shortName]) => ({ code, name, shortName }),
   );
-  const eventUniversities = [
+  const eventUniversities = !sql.includes("INSERT INTO event_universities") ? [] : [
     ...insertInto(sql, "event_universities").matchAll(/SELECT '([A-Z]+)'(?: AS code)?, (\d+)(?: AS display_order)?, (TRUE|FALSE)/g),
   ].map(([, code, order, host]) => ({ code, order: Number(order), isHost: host === "TRUE" }));
   const options = (table: string) =>
@@ -47,8 +45,8 @@ function parse(sql: string) {
   };
 }
 
-describe.each(Object.entries(sources))("reference data in the %s", (_, sql) => {
-  const data = parse(sql);
+describe("reference data in the seed", () => {
+  const data = parse(seedSql);
 
   it("creates the arit-net-11 event with the site's title and Asia/Bangkok timezone", () => {
     expect(data.event?.title).toBe(eventTitle);
@@ -81,5 +79,25 @@ describe.each(Object.entries(sources))("reference data in the %s", (_, sql) => {
   it("uses the registration form's attendee types and diet options", () => {
     expect(data.attendeeTypes).toEqual(attendeeTypes.map(({ value, label }) => ({ value, label })));
     expect(data.dietOptions).toEqual(dietOptions.map(({ value, label }) => ({ value, label })));
+  });
+});
+
+describe("reference rows in migration 003 (codes for the backfill only)", () => {
+  const data = parse(migration003);
+  const configUniversityCodes = universityOptions.map(({ value }) => value);
+
+  it("creates the arit-net-11 event", () => {
+    expect(data.event).not.toBeNull();
+  });
+
+  it("only uses university, attendee-type and diet codes that the form knows", () => {
+    expect(data.universityRows.length).toBeGreaterThan(0);
+    for (const { code } of data.universityRows) expect(configUniversityCodes).toContain(code);
+    for (const { value } of data.attendeeTypes) expect(attendeeTypes.map((type) => type.value)).toContain(value);
+    for (const { value } of data.dietOptions) expect(dietOptions.map((diet) => diet.value)).toContain(value);
+  });
+
+  it("leaves order, host and display text to the seed", () => {
+    expect(data.eventUniversities).toEqual([]);
   });
 });
