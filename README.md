@@ -10,10 +10,24 @@
 
 เทคโนโลยีตามแผนคือ Next.js App Router สำหรับเว็บและ API, React, TypeScript, Tailwind CSS v4, MySQL, NGINX และ Docker
 
+## เริ่มใช้งานในเครื่อง
+
+ใช้ Node.js 20.9 ขึ้นไป แล้วติดตั้งและเปิดหน้า Home
+
+```sh
+npm ci
+npm run dev
+```
+
+เปิด [http://localhost:3000](http://localhost:3000) ใช้ `npm run lint`, `npm run typecheck` และ `npm run build` เพื่อตรวจสอบโปรเจกต์
+
 ## สถานะและเอกสารใน repo
 
-ขณะนี้ repo มีร่าง Design System และไฟล์ตั้งค่าพื้นฐาน โดยหน้าจอและ API อยู่ในขอบเขตงานตามแผน แนวทางแบรนด์ได้แรงบันดาลใจจากโคมล้านนา ใช้ Navy และ Royal Blue เป็นสีหลัก ใช้ Cyan และ Gold เป็นสีเน้น และใช้ `#353940` สำหรับข้อความ ค่าสีและไฟล์โลโก้รอการยืนยันจากเจ้าของแบรนด์ก่อนใช้ผลิตสื่อจริง
+หน้า Home แสดงข้อมูลเบื้องต้นของงาน พร้อมสถานะรอประกาศสำหรับวันงาน สถานที่ กำหนดการ และการลงทะเบียน ส่วนหน้าลงทะเบียนและ API อยู่ในแผนพัฒนา
 
+Design System ได้แรงบันดาลใจจากโคมล้านนา ใช้ Navy และ Royal Blue เป็นสีหลัก ใช้ Cyan และ Gold เป็นสีเน้น และใช้ `#353940` สำหรับข้อความ ค่าสีและไฟล์โลโก้รอการยืนยันจากเจ้าของแบรนด์ก่อนใช้ผลิตสื่อจริง ภาพโคมในหน้า Home เป็นภาพประกอบที่สร้างด้วย AI
+
+- [เอกสารอ้างอิง ARIT NET 11 Master Plan](docs/references/ARIT-NET-11-MASTER-PLAN.md)
 - [การวิเคราะห์แบรนด์](docs/design-system/BRAND-ANALYSIS.md) และ [ทะเบียนไฟล์อ้างอิง](docs/design-system/BRAND-ASSET-REGISTER.md)
 - [ชุดสี](docs/design-system/COLOR-TOKENS.md), [ตัวอักษร](docs/design-system/TYPOGRAPHY.md) และ [บันทึกการตัดสินใจด้านการออกแบบ](docs/design-system/DESIGN-DECISION-LOG.md)
 - [CSS tokens](src/styles/tokens.css), [ค่าแบรนด์](src/config/brand.ts) และ [ค่าฟอนต์](src/config/fonts.ts)

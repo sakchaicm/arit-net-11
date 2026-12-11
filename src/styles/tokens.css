@@ -7,8 +7,7 @@
  *   @import "tailwindcss";
  *   @import "../styles/tokens.css";
  *
- * Font variables (--font-anuphan, --font-noto-thai, --font-inter) are set by
- * next/font in src/config/fonts.ts.
+ * src/config/fonts.ts loads the font families used by src/app/globals.css.
  */
 
 @theme {
@@ -85,26 +84,6 @@
   --color-chart-5: #647dc0;
   --color-chart-6: #6b7280;
 
-  /* ---------- Role tokens (resolved at runtime; see :root / .theme-dark) ---------- */
-  --color-bg: var(--arit-bg);
-  --color-surface: var(--arit-surface);
-  --color-surface-sunken: var(--arit-surface-sunken);
-  --color-border: var(--arit-border);
-  --color-border-control: var(--arit-border-control);
-  --color-text: var(--arit-text);
-  --color-text-heading: var(--arit-text-heading);
-  --color-text-muted: var(--arit-text-muted);
-  --color-text-link: var(--arit-text-link);
-  --color-primary: var(--arit-primary);
-  --color-primary-hover: var(--arit-primary-hover);
-  --color-primary-pressed: var(--arit-primary-pressed);
-  --color-on-primary: var(--arit-on-primary);
-  --color-accent: var(--arit-accent);
-  --color-accent-hover: var(--arit-accent-hover);
-  --color-on-accent: var(--arit-on-accent);
-  --color-accent-text: var(--arit-accent-text);
-  --color-focus: var(--arit-focus);
-
   /* ---------- Fonts ---------- */
   --font-display: var(--font-anuphan), var(--font-noto-thai), system-ui, sans-serif;
   --font-sans: var(--font-inter), var(--font-noto-thai), system-ui, sans-serif;
@@ -162,6 +141,28 @@
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 96rem;
+}
+
+/* Resolve role utilities on the element so nested themes use their own values. */
+@theme inline {
+  --color-bg: var(--arit-bg);
+  --color-surface: var(--arit-surface);
+  --color-surface-sunken: var(--arit-surface-sunken);
+  --color-border: var(--arit-border);
+  --color-border-control: var(--arit-border-control);
+  --color-text: var(--arit-text);
+  --color-text-heading: var(--arit-text-heading);
+  --color-text-muted: var(--arit-text-muted);
+  --color-text-link: var(--arit-text-link);
+  --color-primary: var(--arit-primary);
+  --color-primary-hover: var(--arit-primary-hover);
+  --color-primary-pressed: var(--arit-primary-pressed);
+  --color-on-primary: var(--arit-on-primary);
+  --color-accent: var(--arit-accent);
+  --color-accent-hover: var(--arit-accent-hover);
+  --color-on-accent: var(--arit-on-accent);
+  --color-accent-text: var(--arit-accent-text);
+  --color-focus: var(--arit-focus);
 }
 
 /* ---------- Role values: light (default) ---------- */

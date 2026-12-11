@@ -21,7 +21,7 @@
 | **Body / UI (ไทย)** | **Noto Sans Thai** | ไทย | ไทยแบบมีหัว (looped) อ่านง่ายในข้อความยาวและฟอร์ม; variable 100–900 |
 | **Body / UI (Latin) และตัวเลข** | **Inter** | Latin | ตัวเลข tabular, แยก 0/O และ 1/l/I ชัด เหมาะกับ dashboard และรหัส QR |
 
-ทั้งสามเป็น open-source (SIL OFL) โหลดผ่าน `next/font/google` แบบ self-host ได้ ควรตรวจ license และรายชื่อ weight ล่าสุดอีกครั้งก่อนใช้งานจริง
+ทั้งสามเป็นฟอนต์โอเพนซอร์ส (SIL OFL) หน้า Home โหลดผ่าน Fontsource และเสิร์ฟไฟล์ฟอนต์จากแอปโดยตรง
 
 ### Font stack
 ```css
@@ -106,10 +106,9 @@ Stage type ออกแบบให้อ่านได้จากระยะ
 
 ## 5. การโหลดฟอนต์
 
-- ใช้ `next/font/google` (self-host อัตโนมัติ, ไม่เรียก Google ตอน runtime) พร้อม `display: "swap"`
-- subset: `thai` + `latin`
-- Weight ที่โหลด: Anuphan 600, 700 · Noto Sans Thai 400, 500, 600 · Inter 400, 500, 600, 700 (variable font จะรวมอยู่ในไฟล์เดียว)
-- หน้า Lucky Draw ที่ใช้ offline/เครือข่ายหน้างานไม่เสถียร: ฟอนต์ถูก bundle มากับ build อยู่แล้ว ไม่ต้องพึ่ง CDN
+- `src/config/fonts.ts` นำเข้า variable fonts จาก Fontsource โดยใช้ `font-display: swap`
+- เบราว์เซอร์เลือกไฟล์ subset ตามอักขระในหน้า เช่น Thai และ Latin
+- ใช้น้ำหนักตัวอักษรตาม Type Scale ข้างต้น ฟอนต์มาพร้อมกับ build และโหลดจากแอปในโดเมนเดียวกัน
 
 ---
 
