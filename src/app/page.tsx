@@ -10,11 +10,11 @@ import {
   Ticket,
 } from "lucide-react";
 import { PublicShell } from "@/components/public-shell";
-import { lanternImage, publicMetadata, publicRoutes } from "@/config/public-site";
+import { eventTitle, lanternImage, publicMetadata, publicRoutes } from "@/config/public-site";
 
 export const metadata = publicMetadata(
   publicRoutes.home,
-  "ติดตามข้อมูลการประชุมเครือข่ายมหาวิทยาลัยเทคโนโลยีราชมงคล 9 แห่ง โดยมหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา",
+  `ติดตามกำหนดการ สถานที่ และการลงทะเบียน ${eventTitle} โดยมหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา`,
 );
 
 const eventDetails = [
@@ -45,12 +45,8 @@ export default function Home() {
         </div>
         <div className="site-width hero-inner relative">
           <div className="hero-copy">
-            <p className="hero-kicker mb-5 text-label font-medium text-accent-text">การประชุมเครือข่าย 9 มทร.</p>
-            <h1 id="hero-title" className="hero-title font-bold" lang="en">ARIT NET <span>11</span></h1>
-            <p className="mt-3 font-display text-h2 font-semibold text-text-heading">
-              <span className="inline-block">เทคโนโลยีและนวัตกรรม</span>{" "}
-              <span className="inline-block">กับอัตลักษณ์ล้านนา</span>
-            </p>
+            <p className="hero-title font-bold text-text-heading" lang="en">ARIT NET <span>11</span></p>
+            <h1 id="hero-title" className="mt-4 text-h1 font-semibold text-balance">{eventTitle}</h1>
             <p className="mt-4 max-w-md text-body text-text">
               พื้นที่แลกเปลี่ยนความรู้และสร้างความร่วมมือด้านเทคโนโลยีสารสนเทศ โดยมหาวิทยาลัยเทคโนโลยี<wbr /><span className="whitespace-nowrap">ราชมงคลล้านนา</span>
             </p>

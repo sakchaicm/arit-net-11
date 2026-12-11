@@ -1,8 +1,8 @@
 import { PublicInformationPage } from "@/components/public-information-page";
-import { publicMetadata, publicRoutes } from "@/config/public-site";
+import { eventTitle, publicMetadata, publicRoutes } from "@/config/public-site";
 
 const route = publicRoutes.about;
-const description = "ทำความรู้จักการประชุมเครือข่ายสำนักวิทยบริการและเทคโนโลยีสารสนเทศ 9 มทร. ครั้งที่ 11 โดยมหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา";
+const description = `${eventTitle} จัดโดยมหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา`;
 
 export const metadata = publicMetadata(route, description);
 

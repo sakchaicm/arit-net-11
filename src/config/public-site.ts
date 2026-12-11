@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 export const siteName = "ARIT NET 11";
+export const eventTitle = "การประชุมเครือข่ายสำนักวิทยบริการและเทคโนโลยีสารสนเทศ 9 มทร. ครั้งที่ 11";
 export const siteOrigin = new URL(process.env.SITE_URL || "https://aritnet11.rmutl.ac.th").origin;
 export const lanternImage = "/images/lanna-lantern.webp";
 
@@ -20,7 +21,7 @@ export type PublicRoute = (typeof publicRoutes)[keyof typeof publicRoutes];
 
 export function publicMetadata(route: PublicRoute, description: string): Metadata {
   const title = route.path === "/"
-    ? `${siteName} | การประชุมเครือข่าย 9 มทร.`
+    ? eventTitle
     : `${route.label} | ${siteName}`;
 
   return {

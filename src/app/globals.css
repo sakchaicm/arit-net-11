@@ -130,14 +130,12 @@
     max-width: 33rem;
   }
 
-  .hero-kicker,
   .section-label {
     display: flex;
     align-items: center;
     gap: 0.7rem;
   }
 
-  .hero-kicker::before,
   .section-label::before {
     width: 1.45rem;
     height: 2px;
