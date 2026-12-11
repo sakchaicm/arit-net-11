@@ -215,6 +215,8 @@
 
 ## 8. Data Model (ER โดยย่อ)
 
+ดู [แบบออกแบบฐานข้อมูลทุกโมดูล](../../architecture/ARIT-NET-11-DATABASE-DESIGN.md) สำหรับแบบจำลองล่าสุดที่ต่อยอดจาก schema ลงทะเบียนใน repo รวมกติกาวงล้อฉบับเฉพาะและแผน migration รักษาข้อมูลเดิม
+
 ```
 users ─┬─< user_roles            (role, sponsor_id nullable)
        └─1 attendees ─┬─< checkins >─ sessions >─ event_days

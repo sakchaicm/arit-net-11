@@ -1,0 +1,173 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1720,
+      "title": "01 Foundations",
+      "page": "page-1"
+    },
+    {
+      "file": "Colors.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 3300,
+      "title": "02 Color",
+      "page": "page-1"
+    },
+    {
+      "file": "Typography.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 2540,
+      "title": "03 Typography",
+      "page": "page-1"
+    },
+    {
+      "file": "Spacing.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 2340,
+      "title": "04 Spacing & Layout",
+      "page": "page-1"
+    },
+    {
+      "file": "Components.dc.html",
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 3520,
+      "title": "05 Components",
+      "page": "page-1"
+    },
+    {
+      "file": "Brand.dc.html",
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 2520,
+      "title": "06 Brand Assets",
+      "page": "page-1"
+    },
+    {
+      "file": "Home.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 2360,
+      "title": "หน้าแรก",
+      "expand": "fill",
+      "page": "page-ys0wrx"
+    },
+    {
+      "file": "About.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 2760,
+      "title": "เกี่ยวกับงาน",
+      "expand": "fill",
+      "page": "page-ys0wrx"
+    },
+    {
+      "file": "Schedule.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 2080,
+      "title": "กำหนดการ",
+      "expand": "fill",
+      "page": "page-ys0wrx"
+    },
+    {
+      "file": "Speakers.dc.html",
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 2320,
+      "title": "วิทยากร",
+      "expand": "fill",
+      "page": "page-ys0wrx"
+    },
+    {
+      "file": "Venue.dc.html",
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 2700,
+      "title": "สถานที่",
+      "expand": "fill",
+      "page": "page-ys0wrx"
+    },
+    {
+      "file": "Sponsors.dc.html",
+      "x": 9120,
+      "y": 0,
+      "w": 1440,
+      "h": 2500,
+      "title": "ผู้สนับสนุน",
+      "expand": "fill",
+      "page": "page-ys0wrx"
+    },
+    {
+      "file": "Register.dc.html",
+      "x": 10640,
+      "y": 0,
+      "w": 1440,
+      "h": 2140,
+      "title": "ลงทะเบียน",
+      "expand": "fill",
+      "page": "page-ys0wrx"
+    },
+    {
+      "file": "Login.dc.html",
+      "x": 12160,
+      "y": 0,
+      "w": 1440,
+      "h": 1320,
+      "title": "เข้าสู่ระบบ",
+      "expand": "fill",
+      "page": "page-ys0wrx"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "ds-title",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 8000,
+      "text": "ARIT NET 11 — Design System v0.1 (PROPOSED)",
+      "kind": "title1",
+      "page": "page-1"
+    },
+    {
+      "id": "pages-title",
+      "x": 1520,
+      "y": -300,
+      "w": 240,
+      "maxW": 8000,
+      "text": "ARIT NET 11 — หน้าเว็บแยกหน้า",
+      "kind": "title1",
+      "page": "page-ys0wrx"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Design System"
+    },
+    {
+      "id": "page-ys0wrx",
+      "name": "Landing Page"
+    }
+  ]
+}
