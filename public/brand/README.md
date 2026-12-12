@@ -1,25 +1,24 @@
-# ARIT NET 11 — ไฟล์โลโก้สำหรับเว็บไซต์
+# ARIT NET 11 — ไฟล์โลโก้และภาพสำหรับเว็บไซต์
 
 สถานะ: **PROPOSED — ยังไม่ผ่านการอนุมัติจากคณะกรรมการจัดงาน ARIT NET 11**
 
-ไฟล์ชุดนี้แปลงเป็น vector จากภาพตัวอย่าง `design/Gemini_Generated_Image_iujkdkiujkdkiujk_0.png` (2048×2048, พื้นโปร่งใส) ด้วยการแยกชั้นสีและ trace อัตโนมัติ ไม่ใช่ master file จากผู้ออกแบบ เส้นโค้งอาจต่างจากต้นฉบับเล็กน้อย และสีไล่ระดับในจุดกลมถูกปรับเป็นสีทึบ เวอร์ชันพื้นเข้มสร้างโดยเปลี่ยนสีเส้นน้ำเงินเป็นขาวจาก vector ชุดเดียวกัน
+ปรับปรุง 2026-12-12: เปลี่ยนโลโก้หลักเป็นแบบแนวนอนชุดใหม่ (ข้อความ "9 RAJAMANGALA UNIVERSITY" ตัวพิมพ์ใหญ่) ตามภาพ `Gemini_Generated_Image_s6bfjns6bfjns6bf_1.jpg` ไฟล์ทั้งหมดแปลงเป็น vector จากภาพพื้นขาวด้วยการแยกชั้นสีและ trace อัตโนมัติ ไม่ใช่ master file จากผู้ออกแบบ เวอร์ชันพื้นเข้มสร้างโดยเปลี่ยนเส้นและตัวอักษรสีน้ำเงินเป็นขาวจาก vector ชุดเดียวกัน ไม่ได้ trace จากภาพพื้น Navy
 
 | ไฟล์ | ใช้ที่ |
 |---|---|
-| `logo-lockup-on-light.svg` / `.png` / `@2x.png` | Header, เอกสาร, Admin (พื้นขาวหรือ neutral-50) |
-| `logo-lockup-on-dark.svg` / `.png` / `@2x.png` | Footer, Hero, บัตร QR, Lucky Draw (พื้น navy-900 หรือ navy-950) |
-| `logo-horizontal-on-light.svg` / `.png` / `@2x.png` | Lockup แนวนอน (ราว 3.9:1) สำหรับ Header และพื้นที่เตี้ย บนพื้นสว่าง |
-| `logo-horizontal-on-dark.svg` / `.png` / `@2x.png` | Lockup แนวนอนบนพื้นเข้ม |
-| `logo-symbol-on-light.svg` / `.png` | สัญลักษณ์โคมเดี่ยวบนพื้นสว่าง |
-| `logo-symbol-on-dark.svg` / `.png` | สัญลักษณ์โคมเดี่ยวบนพื้นเข้ม |
+| `logo-primary-on-light.svg` / `.png` / `@2x.png` | โลโก้หลักบนพื้นสว่าง (สัดส่วนราว 2.66:1) |
+| `logo-primary-on-dark.svg` / `.png` / `@2x.png` | โลโก้หลักบนพื้น navy-900 หรือ navy-950 |
+| `logo-horizontal-on-light.*` / `logo-horizontal-on-dark.*` | สำเนาของโลโก้หลักในชื่อไฟล์เดิม เพื่อให้ code ที่อ้างชื่อเดิมได้โลโก้ใหม่ทันที |
+| `logo-symbol-on-light.svg` / `.png`, `logo-symbol-on-dark.svg` / `.png` | สัญลักษณ์โคมเดี่ยว (จากโลโก้ชุดใหม่) |
 | `favicon.svg`, `favicon.ico` (16/32/48) | ไอคอนแท็บ browser |
-| `apple-touch-icon.png` (180) | ไอคอนบน iOS |
-| `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Web app manifest |
-| `og-image.png` (1200×630) | ภาพแชร์ลิงก์ (Open Graph) |
-| `site.webmanifest` | Manifest (อ้าง path `/brand/...`) |
+| `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | ไอคอนบนมือถือและ web app manifest |
+| `og-image.png` (1200×630) | ภาพแชร์ลิงก์ |
+| `hero-bg.jpg` | พื้นหลัง Hero หน้าแรก |
+| `page-banner-left.webp`, `page-banner-right.webp` | ลวดลายแถบหัวของหน้าย่อย |
+| `site.webmanifest` | Manifest |
 
-สีที่วัดจากภาพ: เส้นและตัวอักษร `#183181`, ทอง `#F99E09`, ทองแดง `#98450D` พื้นของไอคอนและภาพแชร์ใช้ Brand Navy `#14234D`
+**เลิกใช้:** `logo-lockup-on-light.*` และ `logo-lockup-on-dark.*` (แบบซ้อนสองบรรทัดชุดเดิม) ใช้ตัวอักษรคนละแบบกับโลโก้หลักชุดนี้ ไม่ควรใช้คู่กัน
 
-ข้อจำกัด: ที่ขนาด 16px รายละเอียดของโคมอ่านไม่ออก ควรขอ simplified mark จากเจ้าของแบรนด์ (AST-04)
+สีที่วัดจากภาพ: ตัวอักษร `#101E4A`, เส้นโคม `#15286B`, เลข 11 `#152A76`, ทอง `#F5990D`, ทองแดง `#984309` พื้นของไอคอนและภาพแชร์ใช้ Brand Navy `#14234D`
 
-Lockup แนวนอนเป็นการจัดเรียงใหม่จากชิ้นส่วนของ vector ชุดเดียวกัน: ARiT และ NET อยู่บรรทัดเดียว เลข 11 ย่อเหลือราว 73% ข้อความ descriptor ย่อเหลือ 85% การจัดเรียงนี้เป็นข้อเสนอ ไม่มีในภาพตัวอย่าง
+ข้อจำกัด: ที่ขนาด 16px รายละเอียดของโคมอ่านไม่ออก

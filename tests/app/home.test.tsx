@@ -26,11 +26,11 @@ describe("/ (Home)", () => {
     expect(lines).toEqual(["การประชุมเครือข่าย", "สำนักวิทยบริการและเทคโนโลยีสารสนเทศ", "9 มทร. ครั้งที่ 11"]);
   });
 
-  it("dresses the hero in the brand lockup over the lantern background", async () => {
+  it("dresses the hero in the primary logo over the lantern background", async () => {
     render(await HomePage());
     const hero = screen.getByRole("heading", { level: 1 }).closest("section")!;
     const logo = within(hero).getByRole("img", { name: "ARIT NET 11 · 9 Rajamangala University" });
-    expect(logo.getAttribute("src")).toContain("/brand/logo-lockup-on-dark.svg");
+    expect(logo.getAttribute("src")).toContain("/brand/logo-primary-on-dark.svg");
     const background = hero.querySelector('img[src*="hero-bg"]')!;
     expect(background).not.toBeNull();
     expect(background.getAttribute("srcset")).toBe("/brand/hero-bg-1280.webp 1280w, /brand/hero-bg.webp 2560w");

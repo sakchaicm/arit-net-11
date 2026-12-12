@@ -1,9 +1,7 @@
-import { logoAssets, type LogoLayout } from "@/config/brand";
+import { logoAssets } from "@/config/brand";
 
 export interface LogoPlaceholderProps {
   variant: "on-light" | "on-dark";
-  /** Horizontal lockup (header) or stacked lockup (footer). */
-  layout?: LogoLayout;
   height?: number;
   width?: number;
   className?: string;
@@ -13,12 +11,9 @@ export interface LogoPlaceholderProps {
  * Renders the logo file from `logoAssets`; a labelled placeholder while `src` is null (DD-010).
  * Never draws or traces the logo.
  */
-export function LogoPlaceholder({ variant, layout = "horizontal", height, width, className }: LogoPlaceholderProps) {
+export function LogoPlaceholder({ variant, height, width, className }: LogoPlaceholderProps) {
   const background = variant === "on-light" ? "light" : "dark";
-  const asset =
-    logoAssets.find((a) => a.background === background && a.layout === layout) ??
-    logoAssets.find((a) => a.background === background) ??
-    logoAssets[0];
+  const asset = logoAssets.find((a) => a.background === background) ?? logoAssets[0];
   const boxHeight = height ?? (width ? Math.round(width / asset.ratio) : 40);
   const boxWidth = width ?? Math.round(boxHeight * asset.ratio);
 

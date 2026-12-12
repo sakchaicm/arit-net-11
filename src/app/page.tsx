@@ -68,13 +68,13 @@ export default async function HomePage() {
         <div className="mx-auto flex max-w-[72rem] flex-col items-center gap-10 px-6 pt-12 pb-12 sm:pt-16">
           <div className="flex max-w-[60rem] flex-col items-center gap-5 text-center">
             <Image
-              src="/brand/logo-lockup-on-dark.svg"
+              src="/brand/logo-primary-on-dark.svg"
               alt="ARIT NET 11 · 9 Rajamangala University"
               width={320}
-              height={207}
+              height={120}
               unoptimized
               preload
-              className="h-auto w-[min(15rem,64vw)]"
+              className="h-auto w-[min(20rem,72vw)]"
             />
             <p className="text-label font-semibold tracking-[0.08em] text-accent-text" lang="en">
               {event.eyebrow}

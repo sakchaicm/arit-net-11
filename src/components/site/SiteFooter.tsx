@@ -18,7 +18,7 @@ export function SiteFooter({ event }: { event: EventSummary }) {
       <div className="mx-auto flex max-w-[72rem] flex-col gap-8 px-6">
         <div className="flex flex-wrap gap-x-16 gap-y-5">
           <div className="flex min-w-0 flex-[1_1_20rem] flex-col gap-4">
-            <LogoPlaceholder variant="on-dark" layout="lockup" width={184} className="h-auto w-[184px]" />
+            <LogoPlaceholder variant="on-dark" height={56} className="h-14 w-auto self-start" />
             <p className="text-body text-text">
               {organizer.unit}
               <br />

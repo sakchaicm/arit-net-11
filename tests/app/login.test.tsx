@@ -10,7 +10,7 @@ describe("/login", () => {
     const panel = screen.getByText("บัตร QR และความคืบหน้าการเยี่ยมชมบูธ อยู่ในบัญชีของท่าน").closest(".theme-dark")!;
     expect(within(panel as HTMLElement).getByRole("img", { name: "ARIT NET 11 — 9 Rajamangala University" })).toHaveAttribute(
       "src",
-      "/brand/logo-horizontal-on-dark.svg",
+      "/brand/logo-primary-on-dark.svg",
     );
     expect(screen.getByRole("heading", { level: 1, name: "เข้าสู่ระบบ" })).toBeInTheDocument();
     expect(screen.getByLabelText("อีเมล (จำเป็น)")).toHaveAttribute("type", "email");

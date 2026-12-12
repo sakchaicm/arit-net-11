@@ -8,7 +8,7 @@ export function SiteHeader({ currentPath }: { currentPath: string }) {
     <header className="relative z-20 border-b border-border bg-surface">
       <div className="mx-auto flex max-w-[72rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-3">
         <Link href={publicRoutes.home.path} className="inline-flex items-center">
-          <LogoPlaceholder variant="on-light" height={48} className="h-10 w-auto sm:h-12" />
+          <LogoPlaceholder variant="on-light" height={56} className="h-12 w-auto sm:h-14" />
         </Link>
         <SiteNav
           currentPath={currentPath}

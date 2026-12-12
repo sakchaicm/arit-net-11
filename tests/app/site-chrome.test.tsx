@@ -21,7 +21,7 @@ describe("SiteHeader", () => {
     await renderShell();
     const banner = screen.getByRole("banner");
     const logo = within(banner).getByRole("img", { name: "ARIT NET 11 — 9 Rajamangala University" });
-    expect(logo).toHaveAttribute("src", "/brand/logo-horizontal-on-light.svg");
+    expect(logo).toHaveAttribute("src", "/brand/logo-primary-on-light.svg");
     expect(logo.closest("a")).toHaveAttribute("href", "/");
 
     const nav = within(banner).getByRole("navigation", { name: "เมนูหลัก" });
@@ -114,7 +114,7 @@ describe("SiteFooter", () => {
     expect(footer).toHaveClass("theme-dark");
     expect(within(footer).getByRole("img", { name: "ARIT NET 11 — 9 Rajamangala University" })).toHaveAttribute(
       "src",
-      "/brand/logo-lockup-on-dark.svg",
+      "/brand/logo-primary-on-dark.svg",
     );
     expect(within(footer).getByText(/สำนักวิทยบริการและเทคโนโลยีสารสนเทศ/)).toBeInTheDocument();
     expect(within(footer).getByRole("heading", { name: "เมนู" })).toBeInTheDocument();

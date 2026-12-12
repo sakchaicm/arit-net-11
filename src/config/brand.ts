@@ -62,11 +62,8 @@ export type SemanticTone = keyof typeof semanticColors;
  * Logo assets. Files in /public/brand are PROPOSED vectors (see public/brand/README.md).
  * Do not redraw, trace, or recolour the logo. See BRAND-ASSET-REGISTER.md.
  */
-export type LogoLayout = "horizontal" | "lockup";
-
 export interface LogoAsset {
   readonly id: string;
-  readonly layout: LogoLayout;
   readonly background: "light" | "dark";
   /** Path under /public; null renders a labelled placeholder. */
   readonly src: string | null;
@@ -77,32 +74,24 @@ export interface LogoAsset {
 }
 
 const logoAlt = "ARIT NET 11 — 9 Rajamangala University";
+/** viewBox of logo-primary-*.svg (1684 × 634, about 2.66:1). */
+export const logoPrimaryRatio = 1684 / 634;
 
+/** The horizontal primary logo (2026-12-12) replaces the earlier horizontal and stacked lockups. */
 export const logoAssets: readonly LogoAsset[] = [
   {
-    id: "lockup-horizontal-on-light",
-    layout: "horizontal",
+    id: "primary-on-light",
     background: "light",
-    src: "/brand/logo-horizontal-on-light.svg",
-    ratio: 1857 / 475,
+    src: "/brand/logo-primary-on-light.svg",
+    ratio: logoPrimaryRatio,
     status: "proposed",
     alt: logoAlt,
   },
   {
-    id: "lockup-horizontal-on-dark",
-    layout: "horizontal",
+    id: "primary-on-dark",
     background: "dark",
-    src: "/brand/logo-horizontal-on-dark.svg",
-    ratio: 1857 / 475,
-    status: "proposed",
-    alt: logoAlt,
-  },
-  {
-    id: "lockup-stacked-on-dark",
-    layout: "lockup",
-    background: "dark",
-    src: "/brand/logo-lockup-on-dark.svg",
-    ratio: 1596 / 1034,
+    src: "/brand/logo-primary-on-dark.svg",
+    ratio: logoPrimaryRatio,
     status: "proposed",
     alt: logoAlt,
   },
